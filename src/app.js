@@ -28,7 +28,7 @@ class KopargaonCivicApp {
   }
 
   loadInitialState() {
-    const saved = localStorage.getItem("kopargaon_civic_state_v1");
+    const saved = localStorage.getItem("kopargaon_civic_state_v2");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -69,28 +69,15 @@ class KopargaonCivicApp {
     return [
       {
         id: "log-001",
-        timestamp: "2025-05-27 09:15 AM",
-        complaintId: "KPG-2025-019",
-        complaintTitle: "Main Water Supply Pipeline Rupture",
-        suggestedWorkerId: "w_05",
-        suggestedWorkerName: "Babasaheb Gaikwad",
-        assignedWorkerId: "w_05",
-        assignedWorkerName: "Babasaheb Gaikwad",
+        timestamp: "2025-05-29 12:00 PM",
+        complaintId: "KPG-2025-081",
+        complaintTitle: "Water leakage through drainage",
+        suggestedWorkerId: "w_07",
+        suggestedWorkerName: "Prakash Jadhav",
+        assignedWorkerId: "w_07",
+        assignedWorkerName: "Prakash Jadhav",
         type: "AUTO_ACCEPTED",
-        reason: "Auto-suggested: Babasaheb Gaikwad — Plumbing Lead, Free, Home sector matches Godavari Ghat Ward.",
-        officerId: "System AI / Auto"
-      },
-      {
-        id: "log-002",
-        timestamp: "2025-05-26 05:00 PM",
-        complaintId: "KPG-2025-027",
-        complaintTitle: "Deep Pothole Cluster on Highway",
-        suggestedWorkerId: "w_03",
-        suggestedWorkerName: "Dnyaneshwar Shinde",
-        assignedWorkerId: "w_03",
-        assignedWorkerName: "Dnyaneshwar Shinde",
-        type: "AUTO_ACCEPTED",
-        reason: "Auto-suggested: Dnyaneshwar Shinde — Road/Civil, Free, Home sector matches NH-60 Highway Ward.",
+        reason: "Auto-suggested: Prakash Jadhav — Drainage Lead, Free, Home sector matches Godavari Ghat Ward.",
         officerId: "System AI / Auto"
       }
     ];
@@ -98,7 +85,7 @@ class KopargaonCivicApp {
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v1", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v2", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
@@ -185,7 +172,6 @@ class KopargaonCivicApp {
 
     this.bindEvents();
 
-    // Map initializations if in map or tagging views
     if (this.state.currentView === "map") {
       requestAnimationFrame(() => initSectorMap(this.state));
     } else if (this.state.currentView === "tagging") {
@@ -194,7 +180,6 @@ class KopargaonCivicApp {
   }
 
   bindEvents() {
-    // Navigation items
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = (e) => {
         const view = btn.dataset.view;
@@ -205,12 +190,10 @@ class KopargaonCivicApp {
     const brandBtn = document.getElementById("nav-brand-btn");
     if (brandBtn) brandBtn.onclick = () => this.navigateTo("home");
 
-    // Landing page action triggers
     document.querySelectorAll(".cta-dashboard-btn").forEach(b => b.onclick = () => this.navigateTo("dashboard"));
     document.querySelectorAll(".cta-citizen-btn").forEach(b => b.onclick = () => this.navigateTo("citizen"));
     document.querySelectorAll(".cta-map-btn").forEach(b => b.onclick = () => this.navigateTo("map"));
 
-    // Monsoon Mode Toggle
     const monsoonBtn = document.getElementById("monsoon-toggle-btn");
     if (monsoonBtn) {
       monsoonBtn.onclick = () => {
@@ -220,11 +203,11 @@ class KopargaonCivicApp {
       };
     }
 
-    // Reset Demo State
     const resetBtn = document.getElementById("reset-state-btn");
     if (resetBtn) {
       resetBtn.onclick = () => {
-        if (confirm("Reset dataset back to original Kopargaon demo state?")) {
+        if (confirm("Reset to clean ingested Kopargaon complaints?")) {
+          localStorage.removeItem("kopargaon_civic_state_v2");
           localStorage.removeItem("kopargaon_civic_state_v1");
           this.state = this.loadInitialState();
           this.recalculateAll();
@@ -233,7 +216,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Mobile Hamburger Menu
     const mobileMenuBtn = document.getElementById("mobile-menu-btn");
     const mobileMenu = document.getElementById("mobile-menu");
     if (mobileMenuBtn && mobileMenu) {
@@ -242,7 +224,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Hover-to-enlarge thumbnail listeners
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
       const complaint = this.state.complaints.find(c => c.id === id);
@@ -251,16 +232,9 @@ class KopargaonCivicApp {
       el.onmouseleave = () => this.hoverPreview.hide();
     });
 
-    // Dashboard Filters & Actions
     this.bindDashboardEvents();
-
-    // Worker Panel Actions
     this.bindWorkerEvents();
-
-    // Citizen Lookup Actions
     this.bindCitizenEvents();
-
-    // Data Tagging Form Actions
     this.bindTaggingEvents();
   }
 
@@ -305,7 +279,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Expand Row
     document.querySelectorAll(".expand-row-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -324,7 +297,6 @@ class KopargaonCivicApp {
       };
     });
 
-    // Quick Assign Button
     document.querySelectorAll(".quick-assign-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -332,7 +304,6 @@ class KopargaonCivicApp {
       };
     });
 
-    // Mark Resolved Button
     document.querySelectorAll(".mark-resolved-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -354,7 +325,6 @@ class KopargaonCivicApp {
   }
 
   bindWorkerEvents() {
-    // Accept Suggestion Button
     const acceptBtn = document.getElementById("accept-suggestion-btn");
     if (acceptBtn) {
       acceptBtn.onclick = () => {
@@ -364,7 +334,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Open Override Modal
     const openOverrideBtn = document.getElementById("open-override-modal-btn");
     const overrideModal = document.getElementById("override-modal");
     if (openOverrideBtn && overrideModal) {
@@ -391,7 +360,6 @@ class KopargaonCivicApp {
     if (closeOverrideBtn) closeOverrideBtn.onclick = hideModal;
     if (cancelOverrideBtn) cancelOverrideBtn.onclick = hideModal;
 
-    // Override Form Submit
     const overrideForm = document.getElementById("override-form");
     if (overrideForm) {
       overrideForm.onsubmit = (e) => {
@@ -415,18 +383,15 @@ class KopargaonCivicApp {
 
     if (!complaint || !worker) return;
 
-    // Update complaint state
     complaint.assigned_worker_id = worker.id;
     complaint.status = "In Progress";
 
-    // Update worker state
     const workerInState = this.state.workers.find(w => w.id === worker.id);
     if (workerInState) {
       workerInState.active_job_count += 1;
       workerInState.status = "Busy";
     }
 
-    // Add immutable audit log entry
     const now = new Date();
     const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -488,7 +453,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Preset Image Buttons
     document.querySelectorAll(".preset-img-btn").forEach(btn => {
       btn.onclick = async () => {
         const url = btn.dataset.url;
@@ -506,29 +470,30 @@ class KopargaonCivicApp {
           }
         }
 
-        // Run QA Check
         const qaResult = await validateImageClarity(url);
         this.updateQAStatus(qaResult);
       };
     });
 
-    // File Upload dropzone
     const fileInput = document.getElementById("tag-file-input");
     if (fileInput) {
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        const previewImg = document.getElementById("tag-preview-img");
-        const objectUrl = URL.createObjectURL(file);
-        if (previewImg) previewImg.src = objectUrl;
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          const base64Url = event.target.result;
+          const previewImg = document.getElementById("tag-preview-img");
+          if (previewImg) previewImg.src = base64Url;
 
-        const qaResult = await validateImageClarity(file);
-        this.updateQAStatus(qaResult);
+          const qaResult = await validateImageClarity(base64Url);
+          this.updateQAStatus(qaResult);
+        };
+        reader.readAsDataURL(file);
       };
     }
 
-    // Submit New Complaint Form
     const tagForm = document.getElementById("tagging-form");
     if (tagForm) {
       tagForm.onsubmit = async (e) => {
@@ -537,7 +502,6 @@ class KopargaonCivicApp {
         const previewImg = document.getElementById("tag-preview-img");
         const imgSrc = previewImg ? previewImg.src : "assets/pothole_road.jpg";
 
-        // Validate QA
         const qaResult = await validateImageClarity(imgSrc);
         if (!qaResult.passed) {
           alert(`Submission Rejected: ${qaResult.reason}`);
@@ -571,9 +535,9 @@ class KopargaonCivicApp {
           lat,
           lng,
           address_landmark: `${sector.name}, Kopargaon`,
-          date_reported: new Date().toLocaleDateString('en-GB') + " 02:30 PM",
+          date_reported: new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           days_open: daysOpen,
-          citizen_name: "Citizen Submission",
+          citizen_name: "Citizen Ingestion",
           status: "Pending",
           assigned_worker_id: null,
           resource_hours: category === "Streetlights" ? 2 : 4
@@ -583,7 +547,7 @@ class KopargaonCivicApp {
         this.state.searchedCitizenId = newComplaint.id;
         this.recalculateAll();
 
-        alert(`Complaint ${newComplaint.id} submitted successfully! Auto-assigned to ${sector.name} with Priority Score ${newComplaint.scoreData?.finalScore}.`);
+        alert(`Complaint ${newComplaint.id} ingested successfully! Placed in Ward Dashboard queue with Priority Score ${newComplaint.scoreData?.finalScore}.`);
         this.navigateTo("dashboard");
       };
     }
@@ -611,7 +575,6 @@ class KopargaonCivicApp {
   }
 }
 
-// Instantiate on DOM load
 window.addEventListener("DOMContentLoaded", () => {
   window.app = new KopargaonCivicApp();
   window.app.render();

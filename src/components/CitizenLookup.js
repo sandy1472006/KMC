@@ -18,7 +18,7 @@ export function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
   if (complaint?.status === "Resolved") currentStep = 5;
   else if (complaint?.assigned_worker_id) currentStep = 4;
   else if (complaint?.allocation_status === "Allocated" || complaint?.status === "Allocated") currentStep = 3;
-  else if (complaint?.allocation_status === "Deferred") currentStep = 2.5; // Deferred step
+  else if (complaint?.allocation_status === "Deferred") currentStep = 2.5;
 
   return `
     <div class="max-w-4xl mx-auto space-y-8 py-4">
@@ -48,19 +48,12 @@ export function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
 
         <!-- Quick Demo Pill Chips -->
         <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span class="text-slate-400 text-[11px]">Quick Demo Samples:</span>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-081">
-            KPG-2025-081 (Drainage)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-042">
-            KPG-2025-042 (Pothole)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-103">
-            KPG-2025-103 (Streetlight)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-019">
-            KPG-2025-019 (Pipeline)
-          </button>
+          <span class="text-slate-400 text-[11px]">Quick Tokens:</span>
+          ${complaints.map(c => `
+            <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-[11px] border border-slate-700" data-id="${c.id}">
+              ${c.id} (${c.category})
+            </button>
+          `).join('')}
         </div>
       </div>
 
@@ -164,11 +157,13 @@ export function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
             </div>
           </div>
 
-          <!-- Assigned Crew Info (if assigned) -->
+          <!-- Assigned Crew Info (Department Badge Icon, No Face Photo) -->
           ${worker ? `
             <div class="mx-6 sm:mx-8 mb-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
               <div class="flex items-center space-x-3">
-                <img src="${worker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${worker.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-xl shadow-md">
+                  ${worker.icon || '👷'}
+                </div>
                 <div>
                   <div class="font-bold text-white text-sm">Assigned Field Technician: ${worker.name}</div>
                   <div class="text-xs text-slate-400">${worker.department} Specialist • Vehicle: ${worker.vehicle}</div>

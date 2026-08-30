@@ -245,7 +245,7 @@ const INITIAL_RESOURCE_POOLS = {
 
 // File: src\data\workers.js
 // Kopargaon Municipal Repair Crew Database
-// Kopargaon Municipal Council
+// Professional departmental badges with NO human face photos
 const INITIAL_WORKERS = [
   {
     id: "w_01",
@@ -253,13 +253,14 @@ const INITIAL_WORKERS = [
     marathiName: "रमेश काळे",
     department: "Electrical",
     departmentKey: "electrical",
-    status: "Free", // Free | Busy | Leave
+    icon: "⚡",
+    badgeColor: "from-amber-500/20 to-yellow-500/20 text-amber-400 border-amber-500/30",
+    status: "Free",
     active_job_count: 0,
     home_sector_id: "sanjivani_road",
     phone: "+91 98220 12451",
-    skill_level: "Senior Electrician (8 yrs exp)",
-    vehicle: "MH-17-BC-4412 (Utility Van)",
-    avatar: "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Senior Electrician",
+    vehicle: "MH-17-BC-4412 (Utility Van)"
   },
   {
     id: "w_02",
@@ -267,13 +268,14 @@ const INITIAL_WORKERS = [
     marathiName: "सुनील पाटील",
     department: "Electrical",
     departmentKey: "electrical",
+    icon: "⚡",
+    badgeColor: "from-amber-500/20 to-yellow-500/20 text-amber-400 border-amber-500/30",
     status: "Busy",
-    active_job_count: 2,
+    active_job_count: 1,
     home_sector_id: "station_bazar",
     phone: "+91 94231 67890",
-    skill_level: "Lineman Specialist (5 yrs exp)",
-    vehicle: "MH-17-AK-8821 (Scooter)",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Lineman Specialist",
+    vehicle: "MH-17-AK-8821 (Scooter)"
   },
   {
     id: "w_03",
@@ -281,13 +283,14 @@ const INITIAL_WORKERS = [
     marathiName: "ज्ञानेश्वर शिंदे",
     department: "Road/Civil",
     departmentKey: "road_civil",
+    icon: "🏗️",
+    badgeColor: "from-orange-500/20 to-amber-500/20 text-orange-400 border-orange-500/30",
     status: "Free",
     active_job_count: 0,
     home_sector_id: "nh60_corridor",
     phone: "+91 98901 23456",
-    skill_level: "Road Surface & Masonry Lead (10 yrs exp)",
-    vehicle: "MH-17-TR-1044 (Patching Truck)",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Road Surface Lead",
+    vehicle: "MH-17-TR-1044 (Patching Truck)"
   },
   {
     id: "w_04",
@@ -295,13 +298,14 @@ const INITIAL_WORKERS = [
     marathiName: "विनोद देशमुख",
     department: "Road/Civil",
     departmentKey: "road_civil",
+    icon: "🏗️",
+    badgeColor: "from-orange-500/20 to-amber-500/20 text-orange-400 border-orange-500/30",
     status: "Free",
-    active_job_count: 1,
+    active_job_count: 0,
     home_sector_id: "godavari_ghat",
     phone: "+91 97654 32109",
-    skill_level: "Civil Mason (6 yrs exp)",
-    vehicle: "MH-17-BX-3390 (Tipper)",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Civil Mason",
+    vehicle: "MH-17-BX-3390 (Tipper)"
   },
   {
     id: "w_05",
@@ -309,13 +313,14 @@ const INITIAL_WORKERS = [
     marathiName: "बाबासाहेब गायकवाड",
     department: "Plumbing",
     departmentKey: "plumbing",
+    icon: "💧",
+    badgeColor: "from-blue-500/20 to-cyan-500/20 text-blue-400 border-blue-500/30",
     status: "Free",
     active_job_count: 0,
     home_sector_id: "godavari_ghat",
     phone: "+91 99223 45678",
-    skill_level: "Pipeline Hydraulic Technician (12 yrs exp)",
-    vehicle: "MH-17-CW-5561 (Pipeline Rig)",
-    avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Pipeline Hydraulic Tech",
+    vehicle: "MH-17-CW-5561 (Pipeline Rig)"
   },
   {
     id: "w_06",
@@ -323,13 +328,14 @@ const INITIAL_WORKERS = [
     marathiName: "आनंद थोरात",
     department: "Plumbing",
     departmentKey: "plumbing",
+    icon: "💧",
+    badgeColor: "from-blue-500/20 to-cyan-500/20 text-blue-400 border-blue-500/30",
     status: "Busy",
-    active_job_count: 2,
+    active_job_count: 1,
     home_sector_id: "midc_industrial",
     phone: "+91 98234 56789",
-    skill_level: "Plumber (4 yrs exp)",
-    vehicle: "MH-17-DP-7714 (Utility Cart)",
-    avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Plumber Specialist",
+    vehicle: "MH-17-DP-7714 (Utility Cart)"
   },
   {
     id: "w_07",
@@ -337,13 +343,14 @@ const INITIAL_WORKERS = [
     marathiName: "प्रकाश जाधव",
     department: "Drainage",
     departmentKey: "drainage",
+    icon: "🌊",
+    badgeColor: "from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30",
     status: "Free",
     active_job_count: 0,
     home_sector_id: "godavari_ghat",
     phone: "+91 94220 98765",
-    skill_level: "Sewage & Suction Machine Operator (9 yrs exp)",
-    vehicle: "MH-17-SK-9988 (Jetting Machine)",
-    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Suction Jetting Operator",
+    vehicle: "MH-17-SK-9988 (Jetting Machine)"
   },
   {
     id: "w_08",
@@ -351,41 +358,14 @@ const INITIAL_WORKERS = [
     marathiName: "सचिन मोरे",
     department: "Drainage",
     departmentKey: "drainage",
+    icon: "🌊",
+    badgeColor: "from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30",
     status: "Leave",
     active_job_count: 0,
     home_sector_id: "shirdi_road",
     phone: "+91 98601 11223",
-    skill_level: "Drainage Technician (5 yrs exp)",
-    vehicle: "On Medical Leave",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "w_09",
-    name: "Sandip Tambe",
-    marathiName: "संदीप तांबे",
-    department: "Road/Civil",
-    departmentKey: "road_civil",
-    status: "Free",
-    active_job_count: 0,
-    home_sector_id: "station_bazar",
-    phone: "+91 98811 44556",
-    skill_level: "Asphalt & Paver Specialist (7 yrs exp)",
-    vehicle: "MH-17-EM-2219 (Road Roller Team)",
-    avatar: "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=150&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "w_10",
-    name: "Nitin Kulkarni",
-    marathiName: "नितीन कुलकर्णी",
-    department: "Electrical",
-    departmentKey: "electrical",
-    status: "Free",
-    active_job_count: 0,
-    home_sector_id: "midc_industrial",
-    phone: "+91 99702 33445",
-    skill_level: "Electrical Substation Tech (6 yrs exp)",
-    vehicle: "MH-17-GG-6632 (Ladder Van)",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80"
+    skill_level: "Drainage Technician",
+    vehicle: "On Medical Leave"
   }
 ];
 function getWorkerById(workerId) {
@@ -394,8 +374,8 @@ function getWorkerById(workerId) {
 
 
 // File: src\data\initialComplaints.js
-// Curated Kopargaon Civic Complaints Dataset
-// Kopargaon Municipal Council
+// Kopargaon Curated Ingested Complaints Dataset
+// Contains ONLY genuine ingested civic complaints with actual verified photos
 const INITIAL_COMPLAINTS = [
   {
     id: "KPG-2025-081",
@@ -404,7 +384,7 @@ const INITIAL_COMPLAINTS = [
     category: "Drainage",
     categoryKey: "drainage",
     departmentKey: "drainage",
-    category_severity: 9.0, // Drainage severity (7-9)
+    category_severity: 9.0,
     image_url: "assets/water_leakage_drainage.jpg",
     sector_id: "godavari_ghat",
     lat: 19.896987,
@@ -414,7 +394,7 @@ const INITIAL_COMPLAINTS = [
     days_open: 4,
     citizen_name: "Ganesh Shinde",
     citizen_phone: "+91 98221 55432",
-    status: "Pending", // Pending | Assigned | In Progress | Resolved | Deferred
+    status: "Pending",
     assigned_worker_id: null,
     resource_hours: 4
   },
@@ -425,7 +405,7 @@ const INITIAL_COMPLAINTS = [
     category: "Potholes",
     categoryKey: "potholes",
     departmentKey: "road_civil",
-    category_severity: 7.0, // Potholes severity (5-7)
+    category_severity: 7.0,
     image_url: "assets/pothole_road.jpg",
     sector_id: "nh60_corridor",
     lat: 19.900486,
@@ -446,7 +426,7 @@ const INITIAL_COMPLAINTS = [
     category: "Streetlights",
     categoryKey: "streetlights",
     departmentKey: "electrical",
-    category_severity: 5.5, // Streetlights severity (4-6)
+    category_severity: 5.5,
     image_url: "assets/streetlight_issue.jpg",
     sector_id: "sanjivani_road",
     lat: 19.911247,
@@ -456,195 +436,6 @@ const INITIAL_COMPLAINTS = [
     days_open: 5,
     citizen_name: "Pooja Kulkarni",
     citizen_phone: "+91 99701 44321",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 2
-  },
-  {
-    id: "KPG-2025-019",
-    title: "Main Water Supply Pipeline Rupture near Pumping Station",
-    marathiTitle: "गोदावरी जलशुद्धीकरण केंद्राजवळ मुख्य जलवाहिनी फुटली",
-    category: "Water Pipeline",
-    categoryKey: "water_pipeline",
-    departmentKey: "plumbing",
-    category_severity: 9.5, // High health & water supply risk
-    image_url: "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?w=600&auto=format&fit=crop&q=80",
-    sector_id: "godavari_ghat",
-    lat: 19.8942,
-    lng: 74.4815,
-    address_landmark: "Godavari Pumping Station Road, Ward 1",
-    date_reported: "2025-05-27 08:30 AM",
-    days_open: 6,
-    citizen_name: "Mahesh Joshi",
-    citizen_phone: "+91 98810 23411",
-    status: "In Progress",
-    assigned_worker_id: "w_05",
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-027",
-    title: "Deep Pothole Cluster on Heavy Freight Highway Corridor",
-    marathiTitle: "महामार्गावर अवजड वाहतूक पट्ट्यात खड्ड्यांची मालिका",
-    category: "Potholes",
-    categoryKey: "potholes",
-    departmentKey: "road_civil",
-    category_severity: 7.5,
-    image_url: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80",
-    sector_id: "nh60_corridor",
-    lat: 19.9025,
-    lng: 74.4980,
-    address_landmark: "NH-60 Flyover Ramp, Kopargaon North Bypass",
-    date_reported: "2025-05-26 04:15 PM",
-    days_open: 7,
-    citizen_name: "Santosh Pawar",
-    citizen_phone: "+91 97632 99014",
-    status: "In Progress",
-    assigned_worker_id: "w_03",
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-055",
-    title: "Stormwater Nullah Blockage with Silt near Main Market",
-    marathiTitle: "मुख्य बाजारपेठेत पावसाळी नाल्यात गाळ साचल्याने तुंबणे",
-    category: "Drainage",
-    categoryKey: "drainage",
-    departmentKey: "drainage",
-    category_severity: 8.5,
-    image_url: "https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=600&auto=format&fit=crop&q=80",
-    sector_id: "station_bazar",
-    lat: 19.8910,
-    lng: 74.4720,
-    address_landmark: "Behind Subhash Chowk Vegetable Market",
-    date_reported: "2025-05-28 09:10 AM",
-    days_open: 5,
-    citizen_name: "Rafiq Tamboli",
-    citizen_phone: "+91 94222 31089",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-063",
-    title: "Underground Pipeline Seepage near MIDC Gate No. 2",
-    marathiTitle: "एमआयडीसी प्रवेशद्वार क्र. २ जवळ भूमिगत पाईपलाईन गळती",
-    category: "Water Pipeline",
-    categoryKey: "water_pipeline",
-    departmentKey: "plumbing",
-    category_severity: 8.2,
-    image_url: "https://images.unsplash.com/photo-1584467735815-f778f274e296?w=600&auto=format&fit=crop&q=80",
-    sector_id: "midc_industrial",
-    lat: 19.8780,
-    lng: 74.4620,
-    address_landmark: "MIDC Industrial Estate, Gate No. 2",
-    date_reported: "2025-05-31 02:20 PM",
-    days_open: 2,
-    citizen_name: "Kishor Bankar",
-    citizen_phone: "+91 99230 45612",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-072",
-    title: "High-Mast Floodlight Outage at Shirdi Naka Junction",
-    marathiTitle: "शिर्डी नाका चौकातील हायमास्ट दिवा बंद पडणे",
-    category: "Streetlights",
-    categoryKey: "streetlights",
-    departmentKey: "electrical",
-    category_severity: 6.0,
-    image_url: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&auto=format&fit=crop&q=80",
-    sector_id: "shirdi_road",
-    lat: 19.8670,
-    lng: 74.4890,
-    address_landmark: "Shirdi Naka Chowk, Southern Gateway",
-    date_reported: "2025-05-25 07:45 PM",
-    days_open: 8,
-    citizen_name: "Amol Gorde",
-    citizen_phone: "+91 98909 77810",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 2
-  },
-  {
-    id: "KPG-2025-089",
-    title: "Open Drainage Chamber without Concrete Lid near College Gate",
-    marathiTitle: "संजीवनी कॉलेज गेटजवळ उघडे चेंबर (अपघाताचा धोका)",
-    category: "Drainage",
-    categoryKey: "drainage",
-    departmentKey: "drainage",
-    category_severity: 8.0,
-    image_url: "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?w=600&auto=format&fit=crop&q=80",
-    sector_id: "sanjivani_road",
-    lat: 19.8835,
-    lng: 74.4710,
-    address_landmark: "Opposite Sanjivani Polytech Main Gate",
-    date_reported: "2025-05-30 10:15 AM",
-    days_open: 3,
-    citizen_name: "Snehal Dange",
-    citizen_phone: "+91 94033 12908",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-094",
-    title: "Cracked Bitumen & Edge Drop on Station Approach Road",
-    marathiTitle: "रेल्वे स्टेशन जोड रस्त्यावर डांबरीकरण उखडणे व खड्डे",
-    category: "Potholes",
-    categoryKey: "potholes",
-    departmentKey: "road_civil",
-    category_severity: 6.2,
-    image_url: "https://images.unsplash.com/photo-1578991624414-276ef23a534f?w=600&auto=format&fit=crop&q=80",
-    sector_id: "station_bazar",
-    lat: 19.8970,
-    lng: 74.4690,
-    address_landmark: "Kopargaon Railway Station Road near Goods Shed",
-    date_reported: "2025-06-01 03:00 PM",
-    days_open: 1,
-    citizen_name: "Balasaheb Auti",
-    citizen_phone: "+91 98231 66723",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-111",
-    title: "Drinking Water Pipeline Leakage causing Low Pressure in Ward 4",
-    marathiTitle: "प्रभाग क्र. ४ मध्ये पिण्याच्या पाण्याची पाईपलाईन फुटल्याने पाणीटंचाई",
-    category: "Water Pipeline",
-    categoryKey: "water_pipeline",
-    departmentKey: "plumbing",
-    category_severity: 8.8,
-    image_url: "https://images.unsplash.com/photo-1527018601619-a508a2be00cd?w=600&auto=format&fit=crop&q=80",
-    sector_id: "godavari_ghat",
-    lat: 19.8890,
-    lng: 74.4850,
-    address_landmark: "Bet Kopargaon Bridge End, Ward 4",
-    date_reported: "2025-05-29 01:20 PM",
-    days_open: 4,
-    citizen_name: "Sudhir Gangurde",
-    citizen_phone: "+91 97660 44199",
-    status: "Pending",
-    assigned_worker_id: null,
-    resource_hours: 4
-  },
-  {
-    id: "KPG-2025-120",
-    title: "Streetlight Pole Sparking & Blackout near Shivaji Maharaj Chowk",
-    marathiTitle: "छत्रपती शिवाजी महाराज चौकात पथदिव्याच्या खांबावर स्पार्किंग",
-    category: "Streetlights",
-    categoryKey: "streetlights",
-    departmentKey: "electrical",
-    category_severity: 6.5,
-    image_url: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600&auto=format&fit=crop&q=80",
-    sector_id: "station_bazar",
-    lat: 19.8875,
-    lng: 74.4750,
-    address_landmark: "Shivaji Maharaj Chowk, Central Traffic Circle",
-    date_reported: "2025-05-31 08:15 PM",
-    days_open: 2,
-    citizen_name: "Pradeep Bidkar",
-    citizen_phone: "+91 98818 55670",
     status: "Pending",
     assigned_worker_id: null,
     resource_hours: 2
@@ -2450,17 +2241,19 @@ function renderWorkerPanel(appState) {
             </div>
           </div>
 
-          <!-- Suggested Worker Profile & Action Buttons -->
+          <!-- Suggested Worker Profile (Clean Badge, No Face Photo) & Action Buttons -->
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
-              <img src="${suggestionData.suggestedWorker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${suggestionData.suggestedWorker.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-xl shadow-md">
+                ${suggestionData.suggestedWorker.icon || '👷'}
+              </div>
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-bold text-white text-sm">${suggestionData.suggestedWorker.name}</span>
                   <span class="text-xs text-slate-400">(${suggestionData.suggestedWorker.marathiName})</span>
                 </div>
                 <div class="text-xs text-slate-400 mt-0.5">
-                  ${suggestionData.suggestedWorker.department} • Home: ${getSectorById(suggestionData.suggestedWorker.home_sector_id).name}
+                  ${suggestionData.suggestedWorker.department} Dept • Home: ${getSectorById(suggestionData.suggestedWorker.home_sector_id).name}
                 </div>
               </div>
             </div>
@@ -2492,7 +2285,7 @@ function renderWorkerPanel(appState) {
         </div>
       `}
 
-      <!-- Municipal Worker Roster Grid -->
+      <!-- Municipal Worker Roster Grid (Badges Only, No Faces) -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Municipal Repair Crew Roster (Kopargaon)</h2>
@@ -2509,7 +2302,9 @@ function renderWorkerPanel(appState) {
               <div class="bg-slate-900/80 border ${isFree ? 'border-slate-800 hover:border-slate-700' : 'border-slate-800/60 opacity-90'} rounded-2xl p-4 space-y-3 transition-all">
                 <div class="flex items-start justify-between">
                   <div class="flex items-center space-x-3">
-                    <img src="${w.avatar}" alt="${w.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-700" />
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr ${w.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-lg shadow-sm">
+                      ${w.icon || '👷'}
+                    </div>
                     <div>
                       <div class="font-bold text-white text-xs leading-tight">${w.name}</div>
                       <div class="text-[11px] text-slate-400">${w.marathiName}</div>
@@ -2610,7 +2405,7 @@ function renderWorkerPanel(appState) {
         </div>
       </div>
 
-      <!-- Override Modal (Hidden by default, triggered via JS) -->
+      <!-- Override Modal -->
       <div id="override-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -2688,7 +2483,7 @@ function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
   if (complaint?.status === "Resolved") currentStep = 5;
   else if (complaint?.assigned_worker_id) currentStep = 4;
   else if (complaint?.allocation_status === "Allocated" || complaint?.status === "Allocated") currentStep = 3;
-  else if (complaint?.allocation_status === "Deferred") currentStep = 2.5; // Deferred step
+  else if (complaint?.allocation_status === "Deferred") currentStep = 2.5;
 
   return `
     <div class="max-w-4xl mx-auto space-y-8 py-4">
@@ -2718,19 +2513,12 @@ function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
 
         <!-- Quick Demo Pill Chips -->
         <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span class="text-slate-400 text-[11px]">Quick Demo Samples:</span>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-081">
-            KPG-2025-081 (Drainage)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-042">
-            KPG-2025-042 (Pothole)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-103">
-            KPG-2025-103 (Streetlight)
-          </button>
-          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-019">
-            KPG-2025-019 (Pipeline)
-          </button>
+          <span class="text-slate-400 text-[11px]">Quick Tokens:</span>
+          ${complaints.map(c => `
+            <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-[11px] border border-slate-700" data-id="${c.id}">
+              ${c.id} (${c.category})
+            </button>
+          `).join('')}
         </div>
       </div>
 
@@ -2834,11 +2622,13 @@ function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
             </div>
           </div>
 
-          <!-- Assigned Crew Info (if assigned) -->
+          <!-- Assigned Crew Info (Department Badge Icon, No Face Photo) -->
           ${worker ? `
             <div class="mx-6 sm:mx-8 mb-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
               <div class="flex items-center space-x-3">
-                <img src="${worker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${worker.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-xl shadow-md">
+                  ${worker.icon || '👷'}
+                </div>
                 <div>
                   <div class="font-bold text-white text-sm">Assigned Field Technician: ${worker.name}</div>
                   <div class="text-xs text-slate-400">${worker.department} Specialist • Vehicle: ${worker.vehicle}</div>
@@ -3130,7 +2920,7 @@ class KopargaonCivicApp {
   }
 
   loadInitialState() {
-    const saved = localStorage.getItem("kopargaon_civic_state_v1");
+    const saved = localStorage.getItem("kopargaon_civic_state_v2");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -3171,28 +2961,15 @@ class KopargaonCivicApp {
     return [
       {
         id: "log-001",
-        timestamp: "2025-05-27 09:15 AM",
-        complaintId: "KPG-2025-019",
-        complaintTitle: "Main Water Supply Pipeline Rupture",
-        suggestedWorkerId: "w_05",
-        suggestedWorkerName: "Babasaheb Gaikwad",
-        assignedWorkerId: "w_05",
-        assignedWorkerName: "Babasaheb Gaikwad",
+        timestamp: "2025-05-29 12:00 PM",
+        complaintId: "KPG-2025-081",
+        complaintTitle: "Water leakage through drainage",
+        suggestedWorkerId: "w_07",
+        suggestedWorkerName: "Prakash Jadhav",
+        assignedWorkerId: "w_07",
+        assignedWorkerName: "Prakash Jadhav",
         type: "AUTO_ACCEPTED",
-        reason: "Auto-suggested: Babasaheb Gaikwad — Plumbing Lead, Free, Home sector matches Godavari Ghat Ward.",
-        officerId: "System AI / Auto"
-      },
-      {
-        id: "log-002",
-        timestamp: "2025-05-26 05:00 PM",
-        complaintId: "KPG-2025-027",
-        complaintTitle: "Deep Pothole Cluster on Highway",
-        suggestedWorkerId: "w_03",
-        suggestedWorkerName: "Dnyaneshwar Shinde",
-        assignedWorkerId: "w_03",
-        assignedWorkerName: "Dnyaneshwar Shinde",
-        type: "AUTO_ACCEPTED",
-        reason: "Auto-suggested: Dnyaneshwar Shinde — Road/Civil, Free, Home sector matches NH-60 Highway Ward.",
+        reason: "Auto-suggested: Prakash Jadhav — Drainage Lead, Free, Home sector matches Godavari Ghat Ward.",
         officerId: "System AI / Auto"
       }
     ];
@@ -3200,7 +2977,7 @@ class KopargaonCivicApp {
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v1", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v2", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
@@ -3287,7 +3064,6 @@ class KopargaonCivicApp {
 
     this.bindEvents();
 
-    // Map initializations if in map or tagging views
     if (this.state.currentView === "map") {
       requestAnimationFrame(() => initSectorMap(this.state));
     } else if (this.state.currentView === "tagging") {
@@ -3296,7 +3072,6 @@ class KopargaonCivicApp {
   }
 
   bindEvents() {
-    // Navigation items
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = (e) => {
         const view = btn.dataset.view;
@@ -3307,12 +3082,10 @@ class KopargaonCivicApp {
     const brandBtn = document.getElementById("nav-brand-btn");
     if (brandBtn) brandBtn.onclick = () => this.navigateTo("home");
 
-    // Landing page action triggers
     document.querySelectorAll(".cta-dashboard-btn").forEach(b => b.onclick = () => this.navigateTo("dashboard"));
     document.querySelectorAll(".cta-citizen-btn").forEach(b => b.onclick = () => this.navigateTo("citizen"));
     document.querySelectorAll(".cta-map-btn").forEach(b => b.onclick = () => this.navigateTo("map"));
 
-    // Monsoon Mode Toggle
     const monsoonBtn = document.getElementById("monsoon-toggle-btn");
     if (monsoonBtn) {
       monsoonBtn.onclick = () => {
@@ -3322,11 +3095,11 @@ class KopargaonCivicApp {
       };
     }
 
-    // Reset Demo State
     const resetBtn = document.getElementById("reset-state-btn");
     if (resetBtn) {
       resetBtn.onclick = () => {
-        if (confirm("Reset dataset back to original Kopargaon demo state?")) {
+        if (confirm("Reset to clean ingested Kopargaon complaints?")) {
+          localStorage.removeItem("kopargaon_civic_state_v2");
           localStorage.removeItem("kopargaon_civic_state_v1");
           this.state = this.loadInitialState();
           this.recalculateAll();
@@ -3335,7 +3108,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Mobile Hamburger Menu
     const mobileMenuBtn = document.getElementById("mobile-menu-btn");
     const mobileMenu = document.getElementById("mobile-menu");
     if (mobileMenuBtn && mobileMenu) {
@@ -3344,7 +3116,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Hover-to-enlarge thumbnail listeners
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
       const complaint = this.state.complaints.find(c => c.id === id);
@@ -3353,16 +3124,9 @@ class KopargaonCivicApp {
       el.onmouseleave = () => this.hoverPreview.hide();
     });
 
-    // Dashboard Filters & Actions
     this.bindDashboardEvents();
-
-    // Worker Panel Actions
     this.bindWorkerEvents();
-
-    // Citizen Lookup Actions
     this.bindCitizenEvents();
-
-    // Data Tagging Form Actions
     this.bindTaggingEvents();
   }
 
@@ -3407,7 +3171,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Expand Row
     document.querySelectorAll(".expand-row-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -3426,7 +3189,6 @@ class KopargaonCivicApp {
       };
     });
 
-    // Quick Assign Button
     document.querySelectorAll(".quick-assign-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -3434,7 +3196,6 @@ class KopargaonCivicApp {
       };
     });
 
-    // Mark Resolved Button
     document.querySelectorAll(".mark-resolved-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -3456,7 +3217,6 @@ class KopargaonCivicApp {
   }
 
   bindWorkerEvents() {
-    // Accept Suggestion Button
     const acceptBtn = document.getElementById("accept-suggestion-btn");
     if (acceptBtn) {
       acceptBtn.onclick = () => {
@@ -3466,7 +3226,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Open Override Modal
     const openOverrideBtn = document.getElementById("open-override-modal-btn");
     const overrideModal = document.getElementById("override-modal");
     if (openOverrideBtn && overrideModal) {
@@ -3493,7 +3252,6 @@ class KopargaonCivicApp {
     if (closeOverrideBtn) closeOverrideBtn.onclick = hideModal;
     if (cancelOverrideBtn) cancelOverrideBtn.onclick = hideModal;
 
-    // Override Form Submit
     const overrideForm = document.getElementById("override-form");
     if (overrideForm) {
       overrideForm.onsubmit = (e) => {
@@ -3517,18 +3275,15 @@ class KopargaonCivicApp {
 
     if (!complaint || !worker) return;
 
-    // Update complaint state
     complaint.assigned_worker_id = worker.id;
     complaint.status = "In Progress";
 
-    // Update worker state
     const workerInState = this.state.workers.find(w => w.id === worker.id);
     if (workerInState) {
       workerInState.active_job_count += 1;
       workerInState.status = "Busy";
     }
 
-    // Add immutable audit log entry
     const now = new Date();
     const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -3590,7 +3345,6 @@ class KopargaonCivicApp {
       };
     }
 
-    // Preset Image Buttons
     document.querySelectorAll(".preset-img-btn").forEach(btn => {
       btn.onclick = async () => {
         const url = btn.dataset.url;
@@ -3608,29 +3362,30 @@ class KopargaonCivicApp {
           }
         }
 
-        // Run QA Check
         const qaResult = await validateImageClarity(url);
         this.updateQAStatus(qaResult);
       };
     });
 
-    // File Upload dropzone
     const fileInput = document.getElementById("tag-file-input");
     if (fileInput) {
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        const previewImg = document.getElementById("tag-preview-img");
-        const objectUrl = URL.createObjectURL(file);
-        if (previewImg) previewImg.src = objectUrl;
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          const base64Url = event.target.result;
+          const previewImg = document.getElementById("tag-preview-img");
+          if (previewImg) previewImg.src = base64Url;
 
-        const qaResult = await validateImageClarity(file);
-        this.updateQAStatus(qaResult);
+          const qaResult = await validateImageClarity(base64Url);
+          this.updateQAStatus(qaResult);
+        };
+        reader.readAsDataURL(file);
       };
     }
 
-    // Submit New Complaint Form
     const tagForm = document.getElementById("tagging-form");
     if (tagForm) {
       tagForm.onsubmit = async (e) => {
@@ -3639,7 +3394,6 @@ class KopargaonCivicApp {
         const previewImg = document.getElementById("tag-preview-img");
         const imgSrc = previewImg ? previewImg.src : "assets/pothole_road.jpg";
 
-        // Validate QA
         const qaResult = await validateImageClarity(imgSrc);
         if (!qaResult.passed) {
           alert(`Submission Rejected: ${qaResult.reason}`);
@@ -3673,9 +3427,9 @@ class KopargaonCivicApp {
           lat,
           lng,
           address_landmark: `${sector.name}, Kopargaon`,
-          date_reported: new Date().toLocaleDateString('en-GB') + " 02:30 PM",
+          date_reported: new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           days_open: daysOpen,
-          citizen_name: "Citizen Submission",
+          citizen_name: "Citizen Ingestion",
           status: "Pending",
           assigned_worker_id: null,
           resource_hours: category === "Streetlights" ? 2 : 4
@@ -3685,7 +3439,7 @@ class KopargaonCivicApp {
         this.state.searchedCitizenId = newComplaint.id;
         this.recalculateAll();
 
-        alert(`Complaint ${newComplaint.id} submitted successfully! Auto-assigned to ${sector.name} with Priority Score ${newComplaint.scoreData?.finalScore}.`);
+        alert(`Complaint ${newComplaint.id} ingested successfully! Placed in Ward Dashboard queue with Priority Score ${newComplaint.scoreData?.finalScore}.`);
         this.navigateTo("dashboard");
       };
     }
@@ -3713,7 +3467,6 @@ class KopargaonCivicApp {
   }
 }
 
-// Instantiate on DOM load
 window.addEventListener("DOMContentLoaded", () => {
   window.app = new KopargaonCivicApp();
   window.app.render();

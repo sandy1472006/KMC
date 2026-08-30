@@ -88,17 +88,19 @@ export function renderWorkerPanel(appState) {
             </div>
           </div>
 
-          <!-- Suggested Worker Profile & Action Buttons -->
+          <!-- Suggested Worker Profile (Clean Badge, No Face Photo) & Action Buttons -->
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
-              <img src="${suggestionData.suggestedWorker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${suggestionData.suggestedWorker.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-xl shadow-md">
+                ${suggestionData.suggestedWorker.icon || '👷'}
+              </div>
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-bold text-white text-sm">${suggestionData.suggestedWorker.name}</span>
                   <span class="text-xs text-slate-400">(${suggestionData.suggestedWorker.marathiName})</span>
                 </div>
                 <div class="text-xs text-slate-400 mt-0.5">
-                  ${suggestionData.suggestedWorker.department} • Home: ${getSectorById(suggestionData.suggestedWorker.home_sector_id).name}
+                  ${suggestionData.suggestedWorker.department} Dept • Home: ${getSectorById(suggestionData.suggestedWorker.home_sector_id).name}
                 </div>
               </div>
             </div>
@@ -130,7 +132,7 @@ export function renderWorkerPanel(appState) {
         </div>
       `}
 
-      <!-- Municipal Worker Roster Grid -->
+      <!-- Municipal Worker Roster Grid (Badges Only, No Faces) -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Municipal Repair Crew Roster (Kopargaon)</h2>
@@ -147,7 +149,9 @@ export function renderWorkerPanel(appState) {
               <div class="bg-slate-900/80 border ${isFree ? 'border-slate-800 hover:border-slate-700' : 'border-slate-800/60 opacity-90'} rounded-2xl p-4 space-y-3 transition-all">
                 <div class="flex items-start justify-between">
                   <div class="flex items-center space-x-3">
-                    <img src="${w.avatar}" alt="${w.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-700" />
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr ${w.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-lg shadow-sm">
+                      ${w.icon || '👷'}
+                    </div>
                     <div>
                       <div class="font-bold text-white text-xs leading-tight">${w.name}</div>
                       <div class="text-[11px] text-slate-400">${w.marathiName}</div>
@@ -248,7 +252,7 @@ export function renderWorkerPanel(appState) {
         </div>
       </div>
 
-      <!-- Override Modal (Hidden by default, triggered via JS) -->
+      <!-- Override Modal -->
       <div id="override-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
