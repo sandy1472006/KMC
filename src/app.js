@@ -1,4 +1,4 @@
-﻿// Main Application Controller & State Engine with Officer Authentication
+// Main Application Controller & State Engine with Officer Authentication
 // Kopargaon Municipal Council (कोपरगाव नगर परिषद)
 
 import { INITIAL_COMPLAINTS } from "./data/initialComplaints.js";
@@ -18,6 +18,7 @@ import { renderSectorMap, initSectorMap } from "./components/SectorMap.js";
 import { renderWorkerPanel } from "./components/WorkerPanel.js";
 import { renderCitizenLookup } from "./components/CitizenLookup.js";
 import { renderDataTaggingTool, initTaggerMap } from "./components/DataTaggingTool.js";
+import { renderTechnicianConsole } from "./components/TechnicianConsole.js";
 import { renderAuthModal } from "./components/AuthModal.js";
 import { HoverPreview } from "./components/HoverPreview.js";
 
@@ -31,11 +32,11 @@ class KopargaonCivicApp {
   loadInitialState() {
     let savedUser = null;
     try {
-      const userStr = localStorage.getItem("kopargaon_officer_user");
+      const userStr = localStorage.getItem("kopargaon_current_user_v4");
       if (userStr) savedUser = JSON.parse(userStr);
     } catch (e) {}
 
-    const saved = localStorage.getItem("kopargaon_civic_state_v3");
+    const saved = localStorage.getItem("kopargaon_civic_state_v4");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -47,7 +48,7 @@ class KopargaonCivicApp {
           assignmentLogs: parsed.assignmentLogs || this.getDefaultLogs(),
           currentUser: savedUser,
           showAuthModal: false,
-          authMode: "login",
+          authMode: "officer",
           pendingView: "dashboard",
           filterCategory: "All",
           filterSector: "All",
@@ -61,15 +62,22 @@ class KopargaonCivicApp {
       }
     }
 
+    // Default seed with one pre-assigned job to Prakash Jadhav so technician portal can be tested immediately
+    const initialComplaints = JSON.parse(JSON.stringify(INITIAL_COMPLAINTS));
+    if (initialComplaints.length > 0) {
+      initialComplaints[0].assigned_worker_id = "w_07";
+      initialComplaints[0].status = "In Progress";
+    }
+
     return {
       currentView: "home",
       isMonsoonMode: false,
-      complaints: JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
+      complaints: initialComplaints,
       workers: JSON.parse(JSON.stringify(INITIAL_WORKERS)),
       assignmentLogs: this.getDefaultLogs(),
       currentUser: savedUser,
       showAuthModal: false,
-      authMode: "login",
+      authMode: "officer",
       pendingView: "dashboard",
       filterCategory: "All",
       filterSector: "All",
@@ -100,7 +108,7 @@ class KopargaonCivicApp {
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v3", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v4", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
@@ -108,9 +116,9 @@ class KopargaonCivicApp {
         assignmentLogs: this.state.assignmentLogs
       }));
       if (this.state.currentUser) {
-        localStorage.setItem("kopargaon_officer_user", JSON.stringify(this.state.currentUser));
+        localStorage.setItem("kopargaon_current_user_v4", JSON.stringify(this.state.currentUser));
       } else {
-        localStorage.removeItem("kopargaon_officer_user");
+        localStorage.removeItem("kopargaon_current_user_v4");
       }
     } catch (e) {
       console.warn("Storage quota warning:", e);
@@ -145,6 +153,9 @@ class KopargaonCivicApp {
 
     let mainContentHtml = "";
     switch (this.state.currentView) {
+      case "technician":
+        mainContentHtml = renderTechnicianConsole(this.state);
+        break;
       case "dashboard":
         mainContentHtml = renderWardDashboard(this.state);
         break;
@@ -249,7 +260,7 @@ class KopargaonCivicApp {
     if (openAuthBtn) {
       openAuthBtn.onclick = () => {
         this.state.showAuthModal = true;
-        this.state.authMode = "login";
+        this.state.authMode = "officer";
         this.render();
       };
     }
@@ -259,13 +270,23 @@ class KopargaonCivicApp {
       logoutBtn.onclick = () => {
         this.state.currentUser = null;
         this.saveState();
-        alert("Logged out of Municipal Officer account.");
+        alert("Logged out of session.");
         this.navigateTo("home");
+      };
+    }
+
+    const techLoginRedirect = document.getElementById("tech-login-redirect-btn");
+    if (techLoginRedirect) {
+      techLoginRedirect.onclick = () => {
+        this.state.showAuthModal = true;
+        this.state.authMode = "technician";
+        this.render();
       };
     }
 
     // Auth Modal Handlers
     this.bindAuthEvents();
+    this.bindTechnicianConsoleEvents();
 
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
@@ -290,11 +311,19 @@ class KopargaonCivicApp {
       };
     }
 
-    const tabLogin = document.getElementById("auth-tab-login");
+    const tabOfficer = document.getElementById("auth-tab-officer");
+    const tabTech = document.getElementById("auth-tab-tech");
     const tabRegister = document.getElementById("auth-tab-register");
-    if (tabLogin) {
-      tabLogin.onclick = () => {
-        this.state.authMode = "login";
+
+    if (tabOfficer) {
+      tabOfficer.onclick = () => {
+        this.state.authMode = "officer";
+        this.render();
+      };
+    }
+    if (tabTech) {
+      tabTech.onclick = () => {
+        this.state.authMode = "technician";
         this.render();
       };
     }
@@ -305,11 +334,35 @@ class KopargaonCivicApp {
       };
     }
 
-    // 1-Click Demo Login
+    // 1-Click Technician Selection Login
+    document.querySelectorAll(".tech-select-btn").forEach(btn => {
+      btn.onclick = () => {
+        const workerId = btn.dataset.id;
+        const worker = getWorkerById(workerId);
+        if (worker) {
+          this.state.currentUser = {
+            userType: "technician",
+            workerId: worker.id,
+            name: worker.name,
+            marathiName: worker.marathiName,
+            department: worker.department,
+            icon: worker.icon,
+            badgeColor: worker.badgeColor,
+            vehicle: worker.vehicle
+          };
+          this.state.showAuthModal = false;
+          this.saveState();
+          this.navigateTo("technician");
+        }
+      };
+    });
+
+    // 1-Click Demo Officer Login
     const quickDemoBtn = document.getElementById("quick-demo-login-btn");
     if (quickDemoBtn) {
       quickDemoBtn.onclick = () => {
         this.state.currentUser = {
+          userType: "officer",
           name: "S. Deshmukh",
           role: "Ward Officer",
           badgeId: "KMC-WARD-04",
@@ -322,7 +375,7 @@ class KopargaonCivicApp {
       };
     }
 
-    // Login Form Submit
+    // Officer Login Form Submit
     const loginForm = document.getElementById("officer-login-form");
     if (loginForm) {
       loginForm.onsubmit = (e) => {
@@ -332,6 +385,7 @@ class KopargaonCivicApp {
         const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
 
         this.state.currentUser = {
+          userType: "officer",
           name: formattedName || "S. Deshmukh",
           role: "Ward Officer",
           badgeId: "KMC-OFF-2025",
@@ -357,6 +411,7 @@ class KopargaonCivicApp {
         const sector = getSectorById(wardId);
 
         this.state.currentUser = {
+          userType: "officer",
           name: name,
           role: role,
           badgeId: badge,
@@ -369,6 +424,124 @@ class KopargaonCivicApp {
         this.navigateTo(this.state.pendingView || "dashboard");
       };
     }
+  }
+
+  bindTechnicianConsoleEvents() {
+    // Start Work Order
+    document.querySelectorAll(".start-work-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "In Progress";
+          const now = new Date();
+          const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          this.state.assignmentLogs.unshift({
+            id: `log-${Date.now()}`,
+            timestamp,
+            complaintId: c.id,
+            complaintTitle: c.title,
+            suggestedWorkerId: c.assigned_worker_id,
+            suggestedWorkerName: this.state.currentUser?.name || "Technician",
+            assignedWorkerId: c.assigned_worker_id,
+            assignedWorkerName: this.state.currentUser?.name || "Technician",
+            type: "SITE_STARTED",
+            reason: `Field Technician acknowledged task and initiated on-site repair at ${timestamp}.`,
+            officerId: `${this.state.currentUser?.name} (Field Authority)`
+          });
+
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    });
+
+    // Open Complete Modal
+    document.querySelectorAll(".open-complete-modal-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const modal = document.getElementById("complete-task-modal");
+        const idInput = document.getElementById("complete-complaint-id");
+        if (modal && idInput) {
+          idInput.value = id;
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      };
+    });
+
+    const closeCompleteBtn = document.getElementById("close-complete-modal-btn");
+    const cancelCompleteBtn = document.getElementById("cancel-complete-btn");
+    const hideCompleteModal = () => {
+      const modal = document.getElementById("complete-task-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    };
+    if (closeCompleteBtn) closeCompleteBtn.onclick = hideCompleteModal;
+    if (cancelCompleteBtn) cancelCompleteBtn.onclick = hideCompleteModal;
+
+    // Complete Task Form Submit
+    const completeForm = document.getElementById("complete-task-form");
+    if (completeForm) {
+      completeForm.onsubmit = (e) => {
+        e.preventDefault();
+        const id = document.getElementById("complete-complaint-id").value;
+        const remarks = document.getElementById("complete-remarks-input").value;
+        const hours = document.getElementById("complete-hours-input").value;
+
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "Resolved";
+          c.resolution_note = remarks;
+          c.resolution_hours = hours;
+          c.resolved_at = new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          const w = this.state.workers.find(x => x.id === c.assigned_worker_id);
+          if (w) {
+            w.active_job_count = Math.max(0, w.active_job_count - 1);
+            if (w.active_job_count === 0) w.status = "Free";
+          }
+
+          const now = new Date();
+          const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          this.state.assignmentLogs.unshift({
+            id: `log-${Date.now()}`,
+            timestamp,
+            complaintId: c.id,
+            complaintTitle: c.title,
+            suggestedWorkerId: c.assigned_worker_id,
+            suggestedWorkerName: this.state.currentUser?.name || "Technician",
+            assignedWorkerId: c.assigned_worker_id,
+            assignedWorkerName: this.state.currentUser?.name || "Technician",
+            type: "RESOLVED_CLOSED",
+            reason: `Field Technician closed work order: "${remarks}" (${hours} crew-hrs spent).`,
+            officerId: `${this.state.currentUser?.name} (Field Authority)`
+          });
+
+          hideCompleteModal();
+          this.recalculateAll();
+          this.render();
+          alert(`Task ${c.id} marked as RESOLVED! System updated across Citizen Portal and Ward Dashboard.`);
+        }
+      };
+    }
+
+    // Reopen Task
+    document.querySelectorAll(".reopen-task-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "In Progress";
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    });
   }
 
   bindDashboardEvents() {
@@ -707,11 +880,18 @@ class KopargaonCivicApp {
   }
 
   navigateTo(view) {
-    // Authentication Guard for Ward Officer Dashboard & Worker Panel
-    if ((view === "dashboard" || view === "workers") && !this.state.currentUser) {
+    if (view === "technician" && (!this.state.currentUser || this.state.currentUser.userType !== "technician")) {
+      this.state.pendingView = "technician";
+      this.state.showAuthModal = true;
+      this.state.authMode = "technician";
+      this.render();
+      return;
+    }
+
+    if ((view === "dashboard" || view === "workers") && (!this.state.currentUser || this.state.currentUser.userType !== "officer")) {
       this.state.pendingView = view;
       this.state.showAuthModal = true;
-      this.state.authMode = "login";
+      this.state.authMode = "officer";
       this.render();
       return;
     }

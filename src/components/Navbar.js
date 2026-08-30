@@ -4,6 +4,7 @@
 export function renderNavbar(appState) {
   const isMonsoon = appState.isMonsoonMode;
   const user = appState.currentUser;
+  const isTech = user && user.userType === "technician";
 
   return `
     <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
@@ -33,6 +34,14 @@ export function renderNavbar(appState) {
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'home' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="home">
               🏠 Home
             </button>
+            
+            ${isTech ? `
+              <button class="nav-item px-3 py-2 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex items-center space-x-1" data-view="technician">
+                <span>👷 My Work Orders</span>
+                <span class="px-1.5 py-0.2 bg-black/40 rounded-full text-[10px]">${appState.complaints.filter(c => c.assigned_worker_id === user.workerId && c.status !== 'Resolved').length}</span>
+              </button>
+            ` : ''}
+
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="dashboard">
               📊 Ward Dashboard ${!user ? '🔒' : ''}
             </button>
@@ -50,7 +59,7 @@ export function renderNavbar(appState) {
             </button>
           </nav>
 
-          <!-- Right Controls (Officer Profile / Login, Monsoon Toggle & Reset) -->
+          <!-- Right Controls (User Profile / Login, Monsoon Toggle & Reset) -->
           <div class="flex items-center space-x-2 sm:space-x-3">
             
             <!-- Monsoon Mode Toggle Switch -->
@@ -64,24 +73,24 @@ export function renderNavbar(appState) {
               </span>
             </button>
 
-            <!-- Officer Profile or Login Button -->
+            <!-- User Profile or Login Button -->
             ${user ? `
-              <div class="flex items-center space-x-2 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 text-xs">
-                <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">
-                  👤
+              <div class="flex items-center space-x-2 ${isTech ? 'bg-emerald-950/80 border-emerald-500/40 ring-1 ring-emerald-500/30' : 'bg-slate-800/90 border-slate-700'} border rounded-xl px-2.5 py-1 text-xs">
+                <span class="w-6 h-6 rounded-lg ${isTech ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'} flex items-center justify-center font-bold text-xs">
+                  ${user.icon || '👤'}
                 </span>
                 <div class="hidden sm:block text-left">
-                  <div class="font-bold text-white text-[11px] leading-tight truncate max-w-[100px]">${user.name}</div>
-                  <div class="text-[9px] text-slate-400">${user.role || 'Officer'}</div>
+                  <div class="font-bold text-white text-[11px] leading-tight truncate max-w-[110px]">${user.name}</div>
+                  <div class="text-[9px] ${isTech ? 'text-emerald-300' : 'text-slate-400'}">${user.role || (isTech ? user.department : 'Officer')}</div>
                 </div>
                 <button id="logout-btn" class="text-[10px] font-medium text-rose-400 hover:text-rose-300 ml-1 p-1 hover:bg-slate-700 rounded" title="Logout">
                   Logout
                 </button>
               </div>
             ` : `
-              <button id="open-auth-btn" class="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition-all">
+              <button id="open-auth-btn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-all">
                 <span>🔐</span>
-                <span class="hidden sm:inline">Officer Login</span>
+                <span>Portal Login</span>
               </button>
             `}
 
@@ -107,6 +116,9 @@ export function renderNavbar(appState) {
         <!-- Mobile Navigation Menu Dropdown -->
         <div id="mobile-menu" class="hidden lg:hidden py-3 border-t border-slate-800 space-y-1">
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'home' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="home">🏠 Home</button>
+          ${isTech ? `
+            <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-bold bg-emerald-600 text-white" data-view="technician">👷 My Work Orders (${appState.complaints.filter(c => c.assigned_worker_id === user.workerId && c.status !== 'Resolved').length})</button>
+          ` : ''}
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="dashboard">📊 Ward Officer Dashboard ${!user ? '🔒' : ''}</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'map' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="map">🗺️ Sector Priority Map</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'workers' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="workers">👷 Worker Dispatch & Audit Log ${!user ? '🔒' : ''}</button>

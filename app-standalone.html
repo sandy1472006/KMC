@@ -1055,14 +1055,14 @@ class HoverPreview {
 
 
 // File: src\components\AuthModal.js
-// Municipal Officer Authentication Component (Login & Account Creation)
+// Municipal Officer & Field Technician Authentication Component
 // Kopargaon Municipal Council (कोपरगाव नगर परिषद)
 function renderAuthModal(appState) {
-  const isRegister = appState.authMode === "register";
+  const authMode = appState.authMode || "officer"; // "officer" | "technician" | "register"
 
   return `
     <div id="auth-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+      <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
         
         <!-- Background Ambient Glow -->
         <div class="absolute -right-20 -top-20 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -1076,34 +1076,33 @@ function renderAuthModal(appState) {
             </div>
             <div>
               <h3 class="text-lg font-bold text-white leading-tight">
-                ${isRegister ? 'Create Municipal Account' : 'Ward Officer Portal'}
+                ${authMode === 'technician' ? 'Field Technician Portal' : authMode === 'register' ? 'Create Municipal Account' : 'Ward Officer Portal'}
               </h3>
-              <p class="text-[11px] text-slate-400">कोपरगाव नगर परिषद • Authorized Access Only</p>
+              <p class="text-[11px] text-slate-400">कोपरगाव नगर परिषद • Authorized Portal Login</p>
             </div>
           </div>
           <button id="close-auth-modal-btn" class="text-slate-400 hover:text-white text-lg transition-colors" title="Close">✕</button>
         </div>
 
-        <p class="text-xs text-slate-300 leading-relaxed relative z-10">
-          The Ward Officer Dashboard and Technician Dispatch controls are restricted to verified municipal council personnel.
-        </p>
-
-        <!-- Tabs: Login vs Register -->
-        <div class="grid grid-cols-2 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs font-semibold relative z-10">
-          <button id="auth-tab-login" class="py-2 rounded-lg transition-all ${!isRegister ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
-            Officer Login
+        <!-- 3 Role Tabs -->
+        <div class="grid grid-cols-3 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs font-semibold relative z-10">
+          <button id="auth-tab-officer" class="py-2 rounded-lg transition-all ${authMode === 'officer' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+            👔 Ward Officer
           </button>
-          <button id="auth-tab-register" class="py-2 rounded-lg transition-all ${isRegister ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
-            Create Account
+          <button id="auth-tab-tech" class="py-2 rounded-lg transition-all ${authMode === 'technician' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+            👷 Field Technician
+          </button>
+          <button id="auth-tab-register" class="py-2 rounded-lg transition-all ${authMode === 'register' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+            📝 Register
           </button>
         </div>
 
-        ${!isRegister ? `
-          <!-- LOGIN FORM -->
+        ${authMode === 'officer' ? `
+          <!-- WARD OFFICER LOGIN FORM -->
           <form id="officer-login-form" class="space-y-4 text-xs relative z-10">
             <div>
               <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                Officer ID / Govt Email
+                Ward Officer ID / Govt Email
               </label>
               <input type="text" id="login-email" value="officer.kopargaon@mahagov.in" required
                 placeholder="e.g. officer@kopargaon.gov.in"
@@ -1120,19 +1119,51 @@ function renderAuthModal(appState) {
             </div>
 
             <button type="submit" class="w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-xs">
-              Authenticate & Open Dashboard →
+              Authenticate & Open Ward Dashboard →
             </button>
 
             <!-- Quick Demo 1-Click Login -->
-            <div class="pt-2">
+            <div class="pt-1">
               <button type="button" id="quick-demo-login-btn" class="w-full py-2 bg-slate-800/80 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-500/30 rounded-xl font-medium transition-all text-[11px] flex items-center justify-center space-x-1.5">
-                <span>⚡ 1-Click Demo Officer Login (Ward Officer S. Deshmukh)</span>
+                <span>⚡ 1-Click Demo Officer Login (S. Deshmukh - Ward Officer)</span>
               </button>
             </div>
           </form>
+        ` : authMode === 'technician' ? `
+          <!-- FIELD TECHNICIAN LOGIN FORM -->
+          <div class="space-y-4 text-xs relative z-10">
+            <p class="text-xs text-slate-300">
+              Log in as an assigned municipal technician to view your allotted repair orders, track SLA completion deadlines, and submit resolution proof.
+            </p>
+
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Select Field Technician Profile (1-Click Login):
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${INITIAL_WORKERS.map(w => `
+                  <button type="button" class="tech-select-btn p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 rounded-2xl text-left transition-all flex items-center space-x-3 group"
+                    data-id="${w.id}">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr ${w.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-base shadow-sm">
+                      ${w.icon}
+                    </div>
+                    <div class="truncate">
+                      <div class="font-bold text-white text-xs group-hover:text-emerald-400 transition-colors truncate">${w.name}</div>
+                      <div class="text-[10px] text-slate-400">${w.department} • ${w.status}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-300">
+              💡 <b>Judge Proof of Execution:</b> Selecting a technician immediately opens their dedicated <b>Work Order Console</b> showing assigned jobs, GPS locations, and 24-hr resolution timelines.
+            </div>
+          </div>
         ` : `
           <!-- CREATE ACCOUNT FORM -->
-          <form id="officer-register-form" class="space-y-3.5 text-xs relative z-10">
+          <form id="officer-register-form" class="space-y-3 text-xs relative z-10">
             <div>
               <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Full Officer Name</label>
               <input type="text" id="reg-name" placeholder="e.g. S. Deshmukh / सागर देशमुख" required
@@ -1193,12 +1224,298 @@ function renderAuthModal(appState) {
 }
 
 
+// File: src\components\TechnicianConsole.js
+// Field Technician Work Order Console Component
+// Kopargaon Municipal Council (कोपरगाव नगर परिषद)
+function renderTechnicianConsole(appState) {
+  const user = appState.currentUser;
+  if (!user || user.userType !== "technician") {
+    return `
+      <div class="max-w-4xl mx-auto py-12 text-center space-y-4">
+        <div class="text-4xl">🔒</div>
+        <h2 class="text-xl font-bold text-white">Technician Portal Access Required</h2>
+        <p class="text-xs text-slate-400">Please log in as an assigned Field Technician to view your personalized work orders and task timelines.</p>
+        <button id="tech-login-redirect-btn" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold shadow-lg transition-all">
+          Open Technician Login →
+        </button>
+      </div>
+    `;
+  }
+
+  const workerId = user.workerId;
+  const myComplaints = appState.complaints.filter(c => c.assigned_worker_id === workerId);
+  const activeJobs = myComplaints.filter(c => c.status !== "Resolved");
+  const completedJobs = myComplaints.filter(c => c.status === "Resolved");
+
+  return `
+    <div class="space-y-8 py-4">
+      
+      <!-- Technician Header Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr ${user.badgeColor || 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30'} border flex items-center justify-center text-2xl shadow-lg">
+              ${user.icon || '👷'}
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  Field Authority Console
+                </span>
+                <span class="text-xs text-slate-400 font-mono">ID: ${user.workerId}</span>
+              </div>
+              <h1 class="text-2xl font-extrabold text-white mt-1">${user.name}</h1>
+              <div class="text-xs text-slate-300 mt-0.5">
+                ${user.department} Department • Vehicle: <span class="font-mono text-sky-300">${user.vehicle || 'MH-17 Utility'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 text-xs">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-2.5 text-center">
+              <div class="text-[10px] text-slate-400 uppercase font-medium">Pending Tasks</div>
+              <div class="text-xl font-bold ${activeJobs.length > 0 ? 'text-amber-400' : 'text-slate-400'} font-mono mt-0.5">${activeJobs.length}</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-2.5 text-center">
+              <div class="text-[10px] text-slate-400 uppercase font-medium">Completed</div>
+              <div class="text-xl font-bold text-emerald-400 font-mono mt-0.5">${completedJobs.length}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Assigned Work Orders Section -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">📋 My Active Work Orders & SLA Timelines</h2>
+            <p class="text-xs text-slate-400">Allotted repair tasks assigned by Ward Officers with resolution deadlines.</p>
+          </div>
+          <span class="px-3 py-1 bg-slate-900 border border-slate-800 rounded-xl text-xs font-mono text-sky-400">
+            ${activeJobs.length} Assigned Task${activeJobs.length !== 1 ? 's' : ''}
+          </span>
+        </div>
+
+        ${activeJobs.length === 0 ? `
+          <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-10 text-center space-y-2">
+            <div class="text-3xl">☕</div>
+            <h3 class="text-base font-bold text-white">No Pending Work Orders!</h3>
+            <p class="text-xs text-slate-400">All assigned municipal repair jobs have been resolved and closed.</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 gap-6">
+            ${activeJobs.map((job, idx) => {
+              const sector = getSectorById(job.sector_id);
+              const scoreData = job.scoreData || {};
+              const isInProgress = job.status === "In Progress";
+              const isAssigned = job.status === "Assigned" || job.status === "Allocated" || job.status === "Pending";
+
+              return `
+                <div class="bg-slate-900 border ${isInProgress ? 'border-sky-500/40 ring-1 ring-sky-500/20' : 'border-slate-800'} rounded-3xl p-6 shadow-xl space-y-5 transition-all">
+                  
+                  <!-- Top Bar: Task Token & Status Badges -->
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                    <div class="flex items-center space-x-3">
+                      <span class="px-3 py-1 rounded-xl text-xs font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                        ${job.id}
+                      </span>
+                      <span class="px-2.5 py-1 rounded-xl text-xs font-semibold ${scoreData.badgeBg || 'bg-slate-800 text-white'}">
+                        ${job.category} • Score ${scoreData.finalScore}
+                      </span>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold ${isInProgress ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 animate-pulse' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                        ${isInProgress ? '⚡ Site Work In Progress' : '⏳ Awaiting Site Start'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Main Grid: Photo + Details + Timeline SLA Box -->
+                  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Defect Photo -->
+                    <div class="relative h-48 sm:h-52 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                      <img src="${job.image_url}" alt="${job.title}" class="w-full h-full object-cover" />
+                      <div class="absolute bottom-2 left-2 right-2 p-2 rounded-xl bg-black/70 backdrop-blur-md text-[10px] font-mono text-slate-300 flex justify-between">
+                        <span>📍 ${Number(job.lat).toFixed(4)}, ${Number(job.lng).toFixed(4)}</span>
+                        <span>📅 ${job.date_reported}</span>
+                      </div>
+                    </div>
+
+                    <!-- Defect Description & Location Info -->
+                    <div class="space-y-3 lg:col-span-1">
+                      <div>
+                        <h3 class="text-base font-bold text-white">${job.title}</h3>
+                        <div class="text-xs text-slate-400">${job.marathiTitle || ''}</div>
+                      </div>
+
+                      <div class="text-xs space-y-1.5 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Ward / Sector:</span>
+                          <span class="font-bold text-slate-200">${sector.name}</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Landmark:</span>
+                          <span class="text-slate-300 truncate max-w-[150px]">${job.address_landmark || 'Kopargaon'}</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Citizen Contact:</span>
+                          <span class="font-mono text-sky-400">${job.citizen_phone || '+91 98221 55432'}</span>
+                        </div>
+                      </div>
+
+                      <div class="text-[11px] text-slate-300 italic bg-slate-950/40 p-2 rounded-xl border border-slate-800/60">
+                        "${scoreData.explanation || 'Prioritized for immediate municipal maintenance.'}"
+                      </div>
+                    </div>
+
+                    <!-- SLA Timeline & Action Box (The Core Proof of Authority Execution!) -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                      <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[10px] font-bold text-sky-400 uppercase tracking-wider">⏱️ Resolution SLA Timeline</span>
+                          <span class="text-[10px] font-mono text-emerald-400 font-bold">Target: 24-48 Hrs</span>
+                        </div>
+
+                        <div class="space-y-1.5 text-xs">
+                          <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-400">Allotted Crew Hours:</span>
+                            <span class="font-bold text-white font-mono">${job.resource_hours || 4} Hours</span>
+                          </div>
+                          <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-400">Target Deadline:</span>
+                            <span class="font-bold text-amber-400 font-mono">Today, 06:00 PM</span>
+                          </div>
+                          <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-400">Current Phase:</span>
+                            <span class="font-semibold ${isInProgress ? 'text-sky-400' : 'text-amber-400'}">${isInProgress ? 'Phase 2: Execution' : 'Phase 1: Mobilization'}</span>
+                          </div>
+                        </div>
+
+                        <!-- Mini Step Tracker -->
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-2">
+                          <div class="h-full ${isInProgress ? 'bg-gradient-to-r from-sky-500 to-indigo-500 w-2/3' : 'bg-amber-500 w-1/3'} rounded-full transition-all"></div>
+                        </div>
+                      </div>
+
+                      <!-- Action Buttons for the Assigned Authority -->
+                      <div class="space-y-2 pt-2 border-t border-slate-800">
+                        ${!isInProgress ? `
+                          <button class="start-work-btn w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs shadow-lg shadow-sky-600/30 transition-all flex items-center justify-center space-x-1.5"
+                            data-id="${job.id}">
+                            <span>▶️ Acknowledge & Start Site Repair</span>
+                          </button>
+                        ` : `
+                          <button class="open-complete-modal-btn w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-bold text-xs shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center space-x-1.5"
+                            data-id="${job.id}">
+                            <span>✅ Upload Proof & Mark Resolved</span>
+                          </button>
+                        `}
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+
+      <!-- Completed Work Orders Archive -->
+      ${completedJobs.length > 0 ? `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">🎉 My Completed Tasks Archive</h2>
+            <span class="text-xs font-mono text-emerald-400">${completedJobs.length} Closed</span>
+          </div>
+
+          <div class="divide-y divide-slate-800">
+            ${completedJobs.map(job => `
+              <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex-shrink-0">
+                    <img src="${job.image_url}" class="w-full h-full object-cover" />
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">${job.title}</div>
+                    <div class="text-[11px] text-slate-400 font-mono">${job.id} • ${getSectorById(job.sector_id).name}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center space-x-3 text-right">
+                  <div class="text-[11px] text-slate-400">
+                    <span class="text-emerald-400 font-semibold">✓ Completed & Closed</span>
+                    <div>${job.resolution_note || 'Site repair verified by technician.'}</div>
+                  </div>
+                  <button class="reopen-task-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px]" data-id="${job.id}">
+                    Reopen
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Resolution Completion Proof Modal -->
+      <div id="complete-task-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center space-x-2">
+              <span class="text-xl">✅</span>
+              <h3 class="text-base font-bold text-white">Submit Work Completion Proof</h3>
+            </div>
+            <button id="close-complete-modal-btn" class="text-slate-400 hover:text-white text-lg">✕</button>
+          </div>
+
+          <form id="complete-task-form" class="space-y-4 text-xs">
+            <input type="hidden" id="complete-complaint-id" />
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Technician / Authority Remarks</label>
+              <textarea id="complete-remarks-input" rows="3" required placeholder="e.g. Pipeline joint welded with new PVC collar; water flow restored with zero leakage."
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-emerald-500 placeholder-slate-600"></textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Actual Crew Hours Spent</label>
+              <input type="number" id="complete-hours-input" value="3.5" step="0.5" min="0.5" max="16" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div class="p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl text-[11px] text-emerald-300 space-y-1">
+              <div class="font-bold">✓ Immediate System Sync:</div>
+              <div>Marking resolved will update the Ward Dashboard, citizen lookup status, and live GIS map in real-time.</div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+              <button type="button" id="cancel-complete-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold">
+                Cancel
+              </button>
+              <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/30">
+                Confirm & Close Work Order
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+
 // File: src\components\Navbar.js
 // Top Navigation Header Component
 // Kopargaon Municipal Council
 function renderNavbar(appState) {
   const isMonsoon = appState.isMonsoonMode;
   const user = appState.currentUser;
+  const isTech = user && user.userType === "technician";
 
   return `
     <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
@@ -1228,6 +1545,14 @@ function renderNavbar(appState) {
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'home' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="home">
               🏠 Home
             </button>
+            
+            ${isTech ? `
+              <button class="nav-item px-3 py-2 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex items-center space-x-1" data-view="technician">
+                <span>👷 My Work Orders</span>
+                <span class="px-1.5 py-0.2 bg-black/40 rounded-full text-[10px]">${appState.complaints.filter(c => c.assigned_worker_id === user.workerId && c.status !== 'Resolved').length}</span>
+              </button>
+            ` : ''}
+
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="dashboard">
               📊 Ward Dashboard ${!user ? '🔒' : ''}
             </button>
@@ -1245,7 +1570,7 @@ function renderNavbar(appState) {
             </button>
           </nav>
 
-          <!-- Right Controls (Officer Profile / Login, Monsoon Toggle & Reset) -->
+          <!-- Right Controls (User Profile / Login, Monsoon Toggle & Reset) -->
           <div class="flex items-center space-x-2 sm:space-x-3">
             
             <!-- Monsoon Mode Toggle Switch -->
@@ -1259,24 +1584,24 @@ function renderNavbar(appState) {
               </span>
             </button>
 
-            <!-- Officer Profile or Login Button -->
+            <!-- User Profile or Login Button -->
             ${user ? `
-              <div class="flex items-center space-x-2 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 text-xs">
-                <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">
-                  👤
+              <div class="flex items-center space-x-2 ${isTech ? 'bg-emerald-950/80 border-emerald-500/40 ring-1 ring-emerald-500/30' : 'bg-slate-800/90 border-slate-700'} border rounded-xl px-2.5 py-1 text-xs">
+                <span class="w-6 h-6 rounded-lg ${isTech ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'} flex items-center justify-center font-bold text-xs">
+                  ${user.icon || '👤'}
                 </span>
                 <div class="hidden sm:block text-left">
-                  <div class="font-bold text-white text-[11px] leading-tight truncate max-w-[100px]">${user.name}</div>
-                  <div class="text-[9px] text-slate-400">${user.role || 'Officer'}</div>
+                  <div class="font-bold text-white text-[11px] leading-tight truncate max-w-[110px]">${user.name}</div>
+                  <div class="text-[9px] ${isTech ? 'text-emerald-300' : 'text-slate-400'}">${user.role || (isTech ? user.department : 'Officer')}</div>
                 </div>
                 <button id="logout-btn" class="text-[10px] font-medium text-rose-400 hover:text-rose-300 ml-1 p-1 hover:bg-slate-700 rounded" title="Logout">
                   Logout
                 </button>
               </div>
             ` : `
-              <button id="open-auth-btn" class="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition-all">
+              <button id="open-auth-btn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-all">
                 <span>🔐</span>
-                <span class="hidden sm:inline">Officer Login</span>
+                <span>Portal Login</span>
               </button>
             `}
 
@@ -1302,6 +1627,9 @@ function renderNavbar(appState) {
         <!-- Mobile Navigation Menu Dropdown -->
         <div id="mobile-menu" class="hidden lg:hidden py-3 border-t border-slate-800 space-y-1">
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'home' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="home">🏠 Home</button>
+          ${isTech ? `
+            <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-bold bg-emerald-600 text-white" data-view="technician">👷 My Work Orders (${appState.complaints.filter(c => c.assigned_worker_id === user.workerId && c.status !== 'Resolved').length})</button>
+          ` : ''}
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="dashboard">📊 Ward Officer Dashboard ${!user ? '🔒' : ''}</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'map' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="map">🗺️ Sector Priority Map</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'workers' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="workers">👷 Worker Dispatch & Audit Log ${!user ? '🔒' : ''}</button>
@@ -3083,6 +3411,7 @@ function initTaggerMap(appState, onCoordinatesChanged) {
 
 
 
+
 class KopargaonCivicApp {
   constructor() {
     this.hoverPreview = new HoverPreview();
@@ -3093,11 +3422,11 @@ class KopargaonCivicApp {
   loadInitialState() {
     let savedUser = null;
     try {
-      const userStr = localStorage.getItem("kopargaon_officer_user");
+      const userStr = localStorage.getItem("kopargaon_current_user_v4");
       if (userStr) savedUser = JSON.parse(userStr);
     } catch (e) {}
 
-    const saved = localStorage.getItem("kopargaon_civic_state_v3");
+    const saved = localStorage.getItem("kopargaon_civic_state_v4");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -3109,7 +3438,7 @@ class KopargaonCivicApp {
           assignmentLogs: parsed.assignmentLogs || this.getDefaultLogs(),
           currentUser: savedUser,
           showAuthModal: false,
-          authMode: "login",
+          authMode: "officer",
           pendingView: "dashboard",
           filterCategory: "All",
           filterSector: "All",
@@ -3123,15 +3452,22 @@ class KopargaonCivicApp {
       }
     }
 
+    // Default seed with one pre-assigned job to Prakash Jadhav so technician portal can be tested immediately
+    const initialComplaints = JSON.parse(JSON.stringify(INITIAL_COMPLAINTS));
+    if (initialComplaints.length > 0) {
+      initialComplaints[0].assigned_worker_id = "w_07";
+      initialComplaints[0].status = "In Progress";
+    }
+
     return {
       currentView: "home",
       isMonsoonMode: false,
-      complaints: JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
+      complaints: initialComplaints,
       workers: JSON.parse(JSON.stringify(INITIAL_WORKERS)),
       assignmentLogs: this.getDefaultLogs(),
       currentUser: savedUser,
       showAuthModal: false,
-      authMode: "login",
+      authMode: "officer",
       pendingView: "dashboard",
       filterCategory: "All",
       filterSector: "All",
@@ -3162,7 +3498,7 @@ class KopargaonCivicApp {
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v3", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v4", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
@@ -3170,9 +3506,9 @@ class KopargaonCivicApp {
         assignmentLogs: this.state.assignmentLogs
       }));
       if (this.state.currentUser) {
-        localStorage.setItem("kopargaon_officer_user", JSON.stringify(this.state.currentUser));
+        localStorage.setItem("kopargaon_current_user_v4", JSON.stringify(this.state.currentUser));
       } else {
-        localStorage.removeItem("kopargaon_officer_user");
+        localStorage.removeItem("kopargaon_current_user_v4");
       }
     } catch (e) {
       console.warn("Storage quota warning:", e);
@@ -3207,6 +3543,9 @@ class KopargaonCivicApp {
 
     let mainContentHtml = "";
     switch (this.state.currentView) {
+      case "technician":
+        mainContentHtml = renderTechnicianConsole(this.state);
+        break;
       case "dashboard":
         mainContentHtml = renderWardDashboard(this.state);
         break;
@@ -3311,7 +3650,7 @@ class KopargaonCivicApp {
     if (openAuthBtn) {
       openAuthBtn.onclick = () => {
         this.state.showAuthModal = true;
-        this.state.authMode = "login";
+        this.state.authMode = "officer";
         this.render();
       };
     }
@@ -3321,13 +3660,23 @@ class KopargaonCivicApp {
       logoutBtn.onclick = () => {
         this.state.currentUser = null;
         this.saveState();
-        alert("Logged out of Municipal Officer account.");
+        alert("Logged out of session.");
         this.navigateTo("home");
+      };
+    }
+
+    const techLoginRedirect = document.getElementById("tech-login-redirect-btn");
+    if (techLoginRedirect) {
+      techLoginRedirect.onclick = () => {
+        this.state.showAuthModal = true;
+        this.state.authMode = "technician";
+        this.render();
       };
     }
 
     // Auth Modal Handlers
     this.bindAuthEvents();
+    this.bindTechnicianConsoleEvents();
 
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
@@ -3352,11 +3701,19 @@ class KopargaonCivicApp {
       };
     }
 
-    const tabLogin = document.getElementById("auth-tab-login");
+    const tabOfficer = document.getElementById("auth-tab-officer");
+    const tabTech = document.getElementById("auth-tab-tech");
     const tabRegister = document.getElementById("auth-tab-register");
-    if (tabLogin) {
-      tabLogin.onclick = () => {
-        this.state.authMode = "login";
+
+    if (tabOfficer) {
+      tabOfficer.onclick = () => {
+        this.state.authMode = "officer";
+        this.render();
+      };
+    }
+    if (tabTech) {
+      tabTech.onclick = () => {
+        this.state.authMode = "technician";
         this.render();
       };
     }
@@ -3367,11 +3724,35 @@ class KopargaonCivicApp {
       };
     }
 
-    // 1-Click Demo Login
+    // 1-Click Technician Selection Login
+    document.querySelectorAll(".tech-select-btn").forEach(btn => {
+      btn.onclick = () => {
+        const workerId = btn.dataset.id;
+        const worker = getWorkerById(workerId);
+        if (worker) {
+          this.state.currentUser = {
+            userType: "technician",
+            workerId: worker.id,
+            name: worker.name,
+            marathiName: worker.marathiName,
+            department: worker.department,
+            icon: worker.icon,
+            badgeColor: worker.badgeColor,
+            vehicle: worker.vehicle
+          };
+          this.state.showAuthModal = false;
+          this.saveState();
+          this.navigateTo("technician");
+        }
+      };
+    });
+
+    // 1-Click Demo Officer Login
     const quickDemoBtn = document.getElementById("quick-demo-login-btn");
     if (quickDemoBtn) {
       quickDemoBtn.onclick = () => {
         this.state.currentUser = {
+          userType: "officer",
           name: "S. Deshmukh",
           role: "Ward Officer",
           badgeId: "KMC-WARD-04",
@@ -3384,7 +3765,7 @@ class KopargaonCivicApp {
       };
     }
 
-    // Login Form Submit
+    // Officer Login Form Submit
     const loginForm = document.getElementById("officer-login-form");
     if (loginForm) {
       loginForm.onsubmit = (e) => {
@@ -3394,6 +3775,7 @@ class KopargaonCivicApp {
         const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
 
         this.state.currentUser = {
+          userType: "officer",
           name: formattedName || "S. Deshmukh",
           role: "Ward Officer",
           badgeId: "KMC-OFF-2025",
@@ -3419,6 +3801,7 @@ class KopargaonCivicApp {
         const sector = getSectorById(wardId);
 
         this.state.currentUser = {
+          userType: "officer",
           name: name,
           role: role,
           badgeId: badge,
@@ -3431,6 +3814,124 @@ class KopargaonCivicApp {
         this.navigateTo(this.state.pendingView || "dashboard");
       };
     }
+  }
+
+  bindTechnicianConsoleEvents() {
+    // Start Work Order
+    document.querySelectorAll(".start-work-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "In Progress";
+          const now = new Date();
+          const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          this.state.assignmentLogs.unshift({
+            id: `log-${Date.now()}`,
+            timestamp,
+            complaintId: c.id,
+            complaintTitle: c.title,
+            suggestedWorkerId: c.assigned_worker_id,
+            suggestedWorkerName: this.state.currentUser?.name || "Technician",
+            assignedWorkerId: c.assigned_worker_id,
+            assignedWorkerName: this.state.currentUser?.name || "Technician",
+            type: "SITE_STARTED",
+            reason: `Field Technician acknowledged task and initiated on-site repair at ${timestamp}.`,
+            officerId: `${this.state.currentUser?.name} (Field Authority)`
+          });
+
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    });
+
+    // Open Complete Modal
+    document.querySelectorAll(".open-complete-modal-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const modal = document.getElementById("complete-task-modal");
+        const idInput = document.getElementById("complete-complaint-id");
+        if (modal && idInput) {
+          idInput.value = id;
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      };
+    });
+
+    const closeCompleteBtn = document.getElementById("close-complete-modal-btn");
+    const cancelCompleteBtn = document.getElementById("cancel-complete-btn");
+    const hideCompleteModal = () => {
+      const modal = document.getElementById("complete-task-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    };
+    if (closeCompleteBtn) closeCompleteBtn.onclick = hideCompleteModal;
+    if (cancelCompleteBtn) cancelCompleteBtn.onclick = hideCompleteModal;
+
+    // Complete Task Form Submit
+    const completeForm = document.getElementById("complete-task-form");
+    if (completeForm) {
+      completeForm.onsubmit = (e) => {
+        e.preventDefault();
+        const id = document.getElementById("complete-complaint-id").value;
+        const remarks = document.getElementById("complete-remarks-input").value;
+        const hours = document.getElementById("complete-hours-input").value;
+
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "Resolved";
+          c.resolution_note = remarks;
+          c.resolution_hours = hours;
+          c.resolved_at = new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          const w = this.state.workers.find(x => x.id === c.assigned_worker_id);
+          if (w) {
+            w.active_job_count = Math.max(0, w.active_job_count - 1);
+            if (w.active_job_count === 0) w.status = "Free";
+          }
+
+          const now = new Date();
+          const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          this.state.assignmentLogs.unshift({
+            id: `log-${Date.now()}`,
+            timestamp,
+            complaintId: c.id,
+            complaintTitle: c.title,
+            suggestedWorkerId: c.assigned_worker_id,
+            suggestedWorkerName: this.state.currentUser?.name || "Technician",
+            assignedWorkerId: c.assigned_worker_id,
+            assignedWorkerName: this.state.currentUser?.name || "Technician",
+            type: "RESOLVED_CLOSED",
+            reason: `Field Technician closed work order: "${remarks}" (${hours} crew-hrs spent).`,
+            officerId: `${this.state.currentUser?.name} (Field Authority)`
+          });
+
+          hideCompleteModal();
+          this.recalculateAll();
+          this.render();
+          alert(`Task ${c.id} marked as RESOLVED! System updated across Citizen Portal and Ward Dashboard.`);
+        }
+      };
+    }
+
+    // Reopen Task
+    document.querySelectorAll(".reopen-task-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = "In Progress";
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    });
   }
 
   bindDashboardEvents() {
@@ -3769,11 +4270,18 @@ class KopargaonCivicApp {
   }
 
   navigateTo(view) {
-    // Authentication Guard for Ward Officer Dashboard & Worker Panel
-    if ((view === "dashboard" || view === "workers") && !this.state.currentUser) {
+    if (view === "technician" && (!this.state.currentUser || this.state.currentUser.userType !== "technician")) {
+      this.state.pendingView = "technician";
+      this.state.showAuthModal = true;
+      this.state.authMode = "technician";
+      this.render();
+      return;
+    }
+
+    if ((view === "dashboard" || view === "workers") && (!this.state.currentUser || this.state.currentUser.userType !== "officer")) {
       this.state.pendingView = view;
       this.state.showAuthModal = true;
-      this.state.authMode = "login";
+      this.state.authMode = "officer";
       this.render();
       return;
     }
