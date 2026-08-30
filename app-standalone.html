@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kopargaon Civic Priority Platform | कोपरगाव नगर परिषद (Standalone)</title>
+  <title>Kopargaon Civic Priority Platform | कोपरगाव नगर परिषद</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1054,11 +1054,151 @@ class HoverPreview {
 }
 
 
+// File: src\components\AuthModal.js
+// Municipal Officer Authentication Component (Login & Account Creation)
+// Kopargaon Municipal Council (कोपरगाव नगर परिषद)
+function renderAuthModal(appState) {
+  const isRegister = appState.authMode === "register";
+
+  return `
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+        
+        <!-- Background Ambient Glow -->
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Header -->
+        <div class="flex items-start justify-between relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white text-lg shadow-md">
+              🏛️
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white leading-tight">
+                ${isRegister ? 'Create Municipal Account' : 'Ward Officer Portal'}
+              </h3>
+              <p class="text-[11px] text-slate-400">कोपरगाव नगर परिषद • Authorized Access Only</p>
+            </div>
+          </div>
+          <button id="close-auth-modal-btn" class="text-slate-400 hover:text-white text-lg transition-colors" title="Close">✕</button>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed relative z-10">
+          The Ward Officer Dashboard and Technician Dispatch controls are restricted to verified municipal council personnel.
+        </p>
+
+        <!-- Tabs: Login vs Register -->
+        <div class="grid grid-cols-2 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs font-semibold relative z-10">
+          <button id="auth-tab-login" class="py-2 rounded-lg transition-all ${!isRegister ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+            Officer Login
+          </button>
+          <button id="auth-tab-register" class="py-2 rounded-lg transition-all ${isRegister ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+            Create Account
+          </button>
+        </div>
+
+        ${!isRegister ? `
+          <!-- LOGIN FORM -->
+          <form id="officer-login-form" class="space-y-4 text-xs relative z-10">
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                Officer ID / Govt Email
+              </label>
+              <input type="text" id="login-email" value="officer.kopargaon@mahagov.in" required
+                placeholder="e.g. officer@kopargaon.gov.in"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-all font-mono" />
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+                <span class="text-[10px] text-sky-400 cursor-pointer">Municipal SSO</span>
+              </div>
+              <input type="password" id="login-password" value="Kopargaon@2025" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-all" />
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-xs">
+              Authenticate & Open Dashboard →
+            </button>
+
+            <!-- Quick Demo 1-Click Login -->
+            <div class="pt-2">
+              <button type="button" id="quick-demo-login-btn" class="w-full py-2 bg-slate-800/80 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-500/30 rounded-xl font-medium transition-all text-[11px] flex items-center justify-center space-x-1.5">
+                <span>⚡ 1-Click Demo Officer Login (Ward Officer S. Deshmukh)</span>
+              </button>
+            </div>
+          </form>
+        ` : `
+          <!-- CREATE ACCOUNT FORM -->
+          <form id="officer-register-form" class="space-y-3.5 text-xs relative z-10">
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Full Officer Name</label>
+              <input type="text" id="reg-name" placeholder="e.g. S. Deshmukh / सागर देशमुख" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Employee / Badge ID</label>
+                <input type="text" id="reg-badge" placeholder="KMC-OFF-2025" required
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-500 uppercase" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Designation</label>
+                <select id="reg-role" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-sky-500">
+                  <option value="Ward Officer">Ward Officer</option>
+                  <option value="Chief Municipal Officer">Chief Officer (CO)</option>
+                  <option value="Junior Engineer">Junior Engineer (JE)</option>
+                  <option value="Sanitary Inspector">Sanitary Inspector</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Assigned Kopargaon Ward</label>
+              <select id="reg-ward" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500">
+                ${SECTORS.map(s => `
+                  <option value="${s.id}">${s.name} (${s.marathiName})</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Govt Email Address</label>
+              <input type="email" id="reg-email" placeholder="officer@kopargaon.gov.in" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Password</label>
+              <input type="password" id="reg-password" placeholder="••••••••" required minlength="6"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition-all text-xs">
+              Register Municipal Account & Access Dashboard →
+            </button>
+          </form>
+        `}
+
+        <div class="text-center pt-2 border-t border-slate-800/80 text-[11px] text-slate-500 relative z-10">
+          Kopargaon Municipal Council • Cyber Security & Audit Compliance
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+
 // File: src\components\Navbar.js
 // Top Navigation Header Component
 // Kopargaon Municipal Council
-function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
+function renderNavbar(appState) {
   const isMonsoon = appState.isMonsoonMode;
+  const user = appState.currentUser;
 
   return `
     <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
@@ -1089,13 +1229,13 @@ function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
               🏠 Home
             </button>
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="dashboard">
-              📊 Ward Dashboard
+              📊 Ward Dashboard ${!user ? '🔒' : ''}
             </button>
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'map' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="map">
               🗺️ Sector Map
             </button>
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'workers' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="workers">
-              👷 Workers & Audit
+              👷 Workers & Audit ${!user ? '🔒' : ''}
             </button>
             <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'citizen' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="citizen">
               🔍 Citizen Lookup
@@ -1105,24 +1245,44 @@ function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
             </button>
           </nav>
 
-          <!-- Right Action Controls (Monsoon Toggle & Reset) -->
-          <div class="flex items-center space-x-3">
+          <!-- Right Controls (Officer Profile / Login, Monsoon Toggle & Reset) -->
+          <div class="flex items-center space-x-2 sm:space-x-3">
             
             <!-- Monsoon Mode Toggle Switch -->
             <button id="monsoon-toggle-btn" 
               title="Toggle Monsoon Mode (boosts Godavari riverbank flood vulnerability & drainage weighting)"
-              class="flex items-center space-x-2 px-3 py-1.5 rounded-xl border transition-all text-xs font-medium ${isMonsoon ? 'bg-indigo-950/80 border-indigo-500 text-indigo-200 shadow-indigo-500/20 shadow-lg ring-2 ring-indigo-500/30' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+              class="flex items-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3 py-1.5 rounded-xl border transition-all text-xs font-medium ${isMonsoon ? 'bg-indigo-950/80 border-indigo-500 text-indigo-200 shadow-indigo-500/20 shadow-lg ring-2 ring-indigo-500/30' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700'}">
               <span class="${isMonsoon ? 'animate-bounce text-base' : 'text-slate-400'}">🌧️</span>
-              <span class="hidden sm:inline">Monsoon Mode</span>
+              <span class="hidden md:inline">Monsoon</span>
               <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${isMonsoon ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-slate-400'}">
                 ${isMonsoon ? 'ACTIVE' : 'OFF'}
               </span>
             </button>
 
+            <!-- Officer Profile or Login Button -->
+            ${user ? `
+              <div class="flex items-center space-x-2 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 text-xs">
+                <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">
+                  👤
+                </span>
+                <div class="hidden sm:block text-left">
+                  <div class="font-bold text-white text-[11px] leading-tight truncate max-w-[100px]">${user.name}</div>
+                  <div class="text-[9px] text-slate-400">${user.role || 'Officer'}</div>
+                </div>
+                <button id="logout-btn" class="text-[10px] font-medium text-rose-400 hover:text-rose-300 ml-1 p-1 hover:bg-slate-700 rounded" title="Logout">
+                  Logout
+                </button>
+              </div>
+            ` : `
+              <button id="open-auth-btn" class="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition-all">
+                <span>🔐</span>
+                <span class="hidden sm:inline">Officer Login</span>
+              </button>
+            `}
+
             <!-- Reset Demo State Button -->
             <button id="reset-state-btn" title="Reset dataset to initial Kopargaon demo state"
-              class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors text-xs flex items-center space-x-1"
-              data-tooltip="Reset Demo">
+              class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors text-xs">
               <span class="text-sm">🔄</span>
             </button>
 
@@ -1142,11 +1302,11 @@ function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
         <!-- Mobile Navigation Menu Dropdown -->
         <div id="mobile-menu" class="hidden lg:hidden py-3 border-t border-slate-800 space-y-1">
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'home' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="home">🏠 Home</button>
-          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="dashboard">📊 Ward Officer Dashboard</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="dashboard">📊 Ward Officer Dashboard ${!user ? '🔒' : ''}</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'map' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="map">🗺️ Sector Priority Map</button>
-          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'workers' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="workers">👷 Worker Dispatch & Audit Log</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'workers' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="workers">👷 Worker Dispatch & Audit Log ${!user ? '🔒' : ''}</button>
           <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'citizen' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="citizen">🔍 Citizen Status Lookup</button>
-          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'tagging' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="tagging">📸 Demo Data Tagging & Ingest Tool</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'tagging' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="tagging">📸 Ingest & QA Tool</button>
         </div>
 
       </div>
@@ -1158,12 +1318,13 @@ function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
 // File: src\components\LandingPage.js
 // Landing / Home Page Component
 // Kopargaon Municipal Council
-function renderLandingPage(appState, onNavigate) {
+function renderLandingPage(appState) {
   const isMonsoon = appState.isMonsoonMode;
+  const user = appState.currentUser;
   const stats = appState.allocationResults?.summaryStats || {
-    totalComplaints: 12,
-    allocatedCount: 8,
-    deferredCount: 4,
+    totalComplaints: 3,
+    allocatedCount: 3,
+    deferredCount: 0,
     resolvedCount: 0
   };
 
@@ -1179,7 +1340,7 @@ function renderLandingPage(appState, onNavigate) {
           <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
             <span>🏛️ Kopargaon Municipal Council (कोपरगाव नगर परिषद)</span>
             <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-            <span>Civic Tech Demo</span>
+            <span>Civic Tech Platform</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
@@ -1190,11 +1351,11 @@ function renderLandingPage(appState, onNavigate) {
             Eliminating arbitrary political triage through mathematical priority scoring, capacity-aware repair crew dispatching, and complete audit transparency for every municipal decision.
           </p>
 
-          <!-- 2 Main CTAs -->
+          <!-- 2 Main CTAs + Auth Guard -->
           <div class="flex flex-wrap gap-4 pt-2">
             <button class="cta-dashboard-btn px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-lg shadow-sky-600/30 transition-all flex items-center space-x-2 text-sm sm:text-base">
               <span>📊 Open Ward Officer Dashboard</span>
-              <span>→</span>
+              <span>${!user ? '🔒' : '→'}</span>
             </button>
 
             <button class="cta-citizen-btn px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold border border-slate-700 transition-all flex items-center space-x-2 text-sm sm:text-base">
@@ -1205,6 +1366,18 @@ function renderLandingPage(appState, onNavigate) {
               <span>🗺️ Sector Priority Map</span>
             </button>
           </div>
+
+          ${!user ? `
+            <div class="pt-1 flex items-center space-x-2 text-xs text-slate-400">
+              <span class="text-amber-400">ℹ️</span>
+              <span>Ward Dashboard requires verified <b>Municipal Officer Login / Account</b>. Citizen portal remains public.</span>
+            </div>
+          ` : `
+            <div class="pt-1 flex items-center space-x-2 text-xs text-emerald-400">
+              <span>✓</span>
+              <span>Logged in as <b>${user.name}</b> (${user.role} - ${user.ward || 'Kopargaon'})</span>
+            </div>
+          `}
         </div>
 
         <!-- Live Snapshot Metrics Card -->
@@ -1240,7 +1413,6 @@ function renderLandingPage(appState, onNavigate) {
       <!-- Feature Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        <!-- Feature 1: Multi-factor Priority -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-bold border border-rose-500/20">
             ⚖️
@@ -1254,7 +1426,6 @@ function renderLandingPage(appState, onNavigate) {
           </div>
         </div>
 
-        <!-- Feature 2: Greedy Resource Allocation -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl font-bold border border-amber-500/20">
             ⏳
@@ -1264,11 +1435,10 @@ function renderLandingPage(appState, onNavigate) {
             Allocates repair crews against hard departmental budget constraints (Road/Civil, Plumbing, Drainage, Electrical). Transparently explains why lower-ranked issues are deferred to the next cycle.
           </p>
           <div class="text-[11px] bg-slate-950 p-2.5 rounded-lg text-amber-300/90 border border-slate-800 italic">
-            "Road crew capacity exhausted (16/16 hrs) after 3 highway repairs."
+            "Road crew capacity exhausted (16/16 hrs) after higher-priority repairs."
           </div>
         </div>
 
-        <!-- Feature 3: Worker Suggestion & Audit Trail -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-xl font-bold border border-sky-500/20">
             👷
@@ -2894,8 +3064,9 @@ function initTaggerMap(appState, onCoordinatesChanged) {
 
 
 // File: src\app.js
-// Main Application Controller & State Engine
+// Main Application Controller & State Engine with Officer Authentication
 // Kopargaon Municipal Council (कोपरगाव नगर परिषद)
+
 
 
 
@@ -2920,7 +3091,13 @@ class KopargaonCivicApp {
   }
 
   loadInitialState() {
-    const saved = localStorage.getItem("kopargaon_civic_state_v2");
+    let savedUser = null;
+    try {
+      const userStr = localStorage.getItem("kopargaon_officer_user");
+      if (userStr) savedUser = JSON.parse(userStr);
+    } catch (e) {}
+
+    const saved = localStorage.getItem("kopargaon_civic_state_v3");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -2930,6 +3107,10 @@ class KopargaonCivicApp {
           complaints: parsed.complaints || JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
           workers: parsed.workers || JSON.parse(JSON.stringify(INITIAL_WORKERS)),
           assignmentLogs: parsed.assignmentLogs || this.getDefaultLogs(),
+          currentUser: savedUser,
+          showAuthModal: false,
+          authMode: "login",
+          pendingView: "dashboard",
           filterCategory: "All",
           filterSector: "All",
           filterStatus: "All",
@@ -2948,6 +3129,10 @@ class KopargaonCivicApp {
       complaints: JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
       workers: JSON.parse(JSON.stringify(INITIAL_WORKERS)),
       assignmentLogs: this.getDefaultLogs(),
+      currentUser: savedUser,
+      showAuthModal: false,
+      authMode: "login",
+      pendingView: "dashboard",
       filterCategory: "All",
       filterSector: "All",
       filterStatus: "All",
@@ -2970,27 +3155,31 @@ class KopargaonCivicApp {
         assignedWorkerName: "Prakash Jadhav",
         type: "AUTO_ACCEPTED",
         reason: "Auto-suggested: Prakash Jadhav — Drainage Lead, Free, Home sector matches Godavari Ghat Ward.",
-        officerId: "System AI / Auto"
+        officerId: "Ward Officer S. Deshmukh"
       }
     ];
   }
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v2", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v3", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
         workers: this.state.workers,
         assignmentLogs: this.state.assignmentLogs
       }));
+      if (this.state.currentUser) {
+        localStorage.setItem("kopargaon_officer_user", JSON.stringify(this.state.currentUser));
+      } else {
+        localStorage.removeItem("kopargaon_officer_user");
+      }
     } catch (e) {
       console.warn("Storage quota warning:", e);
     }
   }
 
   recalculateAll() {
-    // 1. Calculate Priority Scores for all complaints
     const scoredComplaints = this.state.complaints.map(complaint => {
       const scoreData = calculateComplaintScore(complaint, this.state.isMonsoonMode);
       return {
@@ -3000,10 +3189,8 @@ class KopargaonCivicApp {
       };
     });
 
-    // 2. Sort queue descending by FinalScore
     scoredComplaints.sort((a, b) => b.scoreData.finalScore - a.scoreData.finalScore);
 
-    // 3. Run Greedy Resource Allocation
     const allocationResults = runResourceAllocation(scoredComplaints);
 
     this.state.complaints = allocationResults.allocatedComplaints;
@@ -3041,6 +3228,8 @@ class KopargaonCivicApp {
         break;
     }
 
+    const authModalHtml = this.state.showAuthModal ? renderAuthModal(this.state) : "";
+
     root.innerHTML = `
       <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-sky-500 selection:text-white">
         ${renderNavbar(this.state)}
@@ -3059,6 +3248,7 @@ class KopargaonCivicApp {
             </div>
           </div>
         </footer>
+        ${authModalHtml}
       </div>
     `;
 
@@ -3098,7 +3288,8 @@ class KopargaonCivicApp {
     const resetBtn = document.getElementById("reset-state-btn");
     if (resetBtn) {
       resetBtn.onclick = () => {
-        if (confirm("Reset to clean ingested Kopargaon complaints?")) {
+        if (confirm("Reset to clean Kopargaon civic state?")) {
+          localStorage.removeItem("kopargaon_civic_state_v3");
           localStorage.removeItem("kopargaon_civic_state_v2");
           localStorage.removeItem("kopargaon_civic_state_v1");
           this.state = this.loadInitialState();
@@ -3116,6 +3307,28 @@ class KopargaonCivicApp {
       };
     }
 
+    const openAuthBtn = document.getElementById("open-auth-btn");
+    if (openAuthBtn) {
+      openAuthBtn.onclick = () => {
+        this.state.showAuthModal = true;
+        this.state.authMode = "login";
+        this.render();
+      };
+    }
+
+    const logoutBtn = document.getElementById("logout-btn");
+    if (logoutBtn) {
+      logoutBtn.onclick = () => {
+        this.state.currentUser = null;
+        this.saveState();
+        alert("Logged out of Municipal Officer account.");
+        this.navigateTo("home");
+      };
+    }
+
+    // Auth Modal Handlers
+    this.bindAuthEvents();
+
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
       const complaint = this.state.complaints.find(c => c.id === id);
@@ -3128,6 +3341,96 @@ class KopargaonCivicApp {
     this.bindWorkerEvents();
     this.bindCitizenEvents();
     this.bindTaggingEvents();
+  }
+
+  bindAuthEvents() {
+    const closeAuthBtn = document.getElementById("close-auth-modal-btn");
+    if (closeAuthBtn) {
+      closeAuthBtn.onclick = () => {
+        this.state.showAuthModal = false;
+        this.render();
+      };
+    }
+
+    const tabLogin = document.getElementById("auth-tab-login");
+    const tabRegister = document.getElementById("auth-tab-register");
+    if (tabLogin) {
+      tabLogin.onclick = () => {
+        this.state.authMode = "login";
+        this.render();
+      };
+    }
+    if (tabRegister) {
+      tabRegister.onclick = () => {
+        this.state.authMode = "register";
+        this.render();
+      };
+    }
+
+    // 1-Click Demo Login
+    const quickDemoBtn = document.getElementById("quick-demo-login-btn");
+    if (quickDemoBtn) {
+      quickDemoBtn.onclick = () => {
+        this.state.currentUser = {
+          name: "S. Deshmukh",
+          role: "Ward Officer",
+          badgeId: "KMC-WARD-04",
+          ward: "Godavari Ghat Ward",
+          email: "officer.kopargaon@mahagov.in"
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
+
+    // Login Form Submit
+    const loginForm = document.getElementById("officer-login-form");
+    if (loginForm) {
+      loginForm.onsubmit = (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value;
+        const namePart = email.split('@')[0].replace('.', ' ');
+        const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+
+        this.state.currentUser = {
+          name: formattedName || "S. Deshmukh",
+          role: "Ward Officer",
+          badgeId: "KMC-OFF-2025",
+          ward: "Kopargaon Municipal Ward",
+          email: email
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
+
+    // Register Form Submit
+    const regForm = document.getElementById("officer-register-form");
+    if (regForm) {
+      regForm.onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value;
+        const badge = document.getElementById("reg-badge").value;
+        const role = document.getElementById("reg-role").value;
+        const wardId = document.getElementById("reg-ward").value;
+        const email = document.getElementById("reg-email").value;
+        const sector = getSectorById(wardId);
+
+        this.state.currentUser = {
+          name: name,
+          role: role,
+          badgeId: badge,
+          ward: sector.name,
+          email: email
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        alert(`Account created successfully for ${name} (${role})! Opening Ward Dashboard.`);
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
   }
 
   bindDashboardEvents() {
@@ -3222,7 +3525,8 @@ class KopargaonCivicApp {
       acceptBtn.onclick = () => {
         const complaintId = acceptBtn.dataset.complaintId;
         const workerId = acceptBtn.dataset.workerId;
-        this.assignWorker(complaintId, workerId, "AUTO_ACCEPTED", "Algorithmic recommendation confirmed by Ward Officer.");
+        const officerName = this.state.currentUser ? `${this.state.currentUser.name} (${this.state.currentUser.role})` : "Ward Officer";
+        this.assignWorker(complaintId, workerId, "AUTO_ACCEPTED", "Algorithmic recommendation confirmed by Ward Officer.", null, officerName);
       };
     }
 
@@ -3236,6 +3540,10 @@ class KopargaonCivicApp {
         document.getElementById("override-complaint-id").value = complaintId;
         document.getElementById("override-suggested-id").value = suggestedId;
         
+        if (this.state.currentUser) {
+          document.getElementById("override-officer-id").value = `${this.state.currentUser.name} (${this.state.currentUser.role} - ${this.state.currentUser.ward || 'Kopargaon'})`;
+        }
+
         overrideModal.classList.remove("hidden");
         overrideModal.classList.add("flex");
       };
@@ -3298,7 +3606,7 @@ class KopargaonCivicApp {
       assignedWorkerName: worker.name,
       type: mode,
       reason: reason || "Standard dispatch allocation",
-      officerId: officerId || "Ward Officer"
+      officerId: officerId || (this.state.currentUser ? this.state.currentUser.name : "Ward Officer")
     });
 
     this.recalculateAll();
@@ -3461,6 +3769,16 @@ class KopargaonCivicApp {
   }
 
   navigateTo(view) {
+    // Authentication Guard for Ward Officer Dashboard & Worker Panel
+    if ((view === "dashboard" || view === "workers") && !this.state.currentUser) {
+      this.state.pendingView = view;
+      this.state.showAuthModal = true;
+      this.state.authMode = "login";
+      this.render();
+      return;
+    }
+
+    this.state.showAuthModal = false;
     this.state.currentView = view;
     window.scrollTo({ top: 0, behavior: "smooth" });
     this.render();

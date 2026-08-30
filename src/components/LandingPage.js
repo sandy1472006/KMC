@@ -1,12 +1,13 @@
 ﻿// Landing / Home Page Component
 // Kopargaon Municipal Council
 
-export function renderLandingPage(appState, onNavigate) {
+export function renderLandingPage(appState) {
   const isMonsoon = appState.isMonsoonMode;
+  const user = appState.currentUser;
   const stats = appState.allocationResults?.summaryStats || {
-    totalComplaints: 12,
-    allocatedCount: 8,
-    deferredCount: 4,
+    totalComplaints: 3,
+    allocatedCount: 3,
+    deferredCount: 0,
     resolvedCount: 0
   };
 
@@ -22,7 +23,7 @@ export function renderLandingPage(appState, onNavigate) {
           <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
             <span>🏛️ Kopargaon Municipal Council (कोपरगाव नगर परिषद)</span>
             <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-            <span>Civic Tech Demo</span>
+            <span>Civic Tech Platform</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
@@ -33,11 +34,11 @@ export function renderLandingPage(appState, onNavigate) {
             Eliminating arbitrary political triage through mathematical priority scoring, capacity-aware repair crew dispatching, and complete audit transparency for every municipal decision.
           </p>
 
-          <!-- 2 Main CTAs -->
+          <!-- 2 Main CTAs + Auth Guard -->
           <div class="flex flex-wrap gap-4 pt-2">
             <button class="cta-dashboard-btn px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-lg shadow-sky-600/30 transition-all flex items-center space-x-2 text-sm sm:text-base">
               <span>📊 Open Ward Officer Dashboard</span>
-              <span>→</span>
+              <span>${!user ? '🔒' : '→'}</span>
             </button>
 
             <button class="cta-citizen-btn px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold border border-slate-700 transition-all flex items-center space-x-2 text-sm sm:text-base">
@@ -48,6 +49,18 @@ export function renderLandingPage(appState, onNavigate) {
               <span>🗺️ Sector Priority Map</span>
             </button>
           </div>
+
+          ${!user ? `
+            <div class="pt-1 flex items-center space-x-2 text-xs text-slate-400">
+              <span class="text-amber-400">ℹ️</span>
+              <span>Ward Dashboard requires verified <b>Municipal Officer Login / Account</b>. Citizen portal remains public.</span>
+            </div>
+          ` : `
+            <div class="pt-1 flex items-center space-x-2 text-xs text-emerald-400">
+              <span>✓</span>
+              <span>Logged in as <b>${user.name}</b> (${user.role} - ${user.ward || 'Kopargaon'})</span>
+            </div>
+          `}
         </div>
 
         <!-- Live Snapshot Metrics Card -->
@@ -83,7 +96,6 @@ export function renderLandingPage(appState, onNavigate) {
       <!-- Feature Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        <!-- Feature 1: Multi-factor Priority -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-bold border border-rose-500/20">
             ⚖️
@@ -97,7 +109,6 @@ export function renderLandingPage(appState, onNavigate) {
           </div>
         </div>
 
-        <!-- Feature 2: Greedy Resource Allocation -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl font-bold border border-amber-500/20">
             ⏳
@@ -107,11 +118,10 @@ export function renderLandingPage(appState, onNavigate) {
             Allocates repair crews against hard departmental budget constraints (Road/Civil, Plumbing, Drainage, Electrical). Transparently explains why lower-ranked issues are deferred to the next cycle.
           </p>
           <div class="text-[11px] bg-slate-950 p-2.5 rounded-lg text-amber-300/90 border border-slate-800 italic">
-            "Road crew capacity exhausted (16/16 hrs) after 3 highway repairs."
+            "Road crew capacity exhausted (16/16 hrs) after higher-priority repairs."
           </div>
         </div>
 
-        <!-- Feature 3: Worker Suggestion & Audit Trail -->
         <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
           <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-xl font-bold border border-sky-500/20">
             👷

@@ -1,4 +1,4 @@
-﻿// Main Application Controller & State Engine
+﻿// Main Application Controller & State Engine with Officer Authentication
 // Kopargaon Municipal Council (कोपरगाव नगर परिषद)
 
 import { INITIAL_COMPLAINTS } from "./data/initialComplaints.js";
@@ -18,6 +18,7 @@ import { renderSectorMap, initSectorMap } from "./components/SectorMap.js";
 import { renderWorkerPanel } from "./components/WorkerPanel.js";
 import { renderCitizenLookup } from "./components/CitizenLookup.js";
 import { renderDataTaggingTool, initTaggerMap } from "./components/DataTaggingTool.js";
+import { renderAuthModal } from "./components/AuthModal.js";
 import { HoverPreview } from "./components/HoverPreview.js";
 
 class KopargaonCivicApp {
@@ -28,7 +29,13 @@ class KopargaonCivicApp {
   }
 
   loadInitialState() {
-    const saved = localStorage.getItem("kopargaon_civic_state_v2");
+    let savedUser = null;
+    try {
+      const userStr = localStorage.getItem("kopargaon_officer_user");
+      if (userStr) savedUser = JSON.parse(userStr);
+    } catch (e) {}
+
+    const saved = localStorage.getItem("kopargaon_civic_state_v3");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -38,6 +45,10 @@ class KopargaonCivicApp {
           complaints: parsed.complaints || JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
           workers: parsed.workers || JSON.parse(JSON.stringify(INITIAL_WORKERS)),
           assignmentLogs: parsed.assignmentLogs || this.getDefaultLogs(),
+          currentUser: savedUser,
+          showAuthModal: false,
+          authMode: "login",
+          pendingView: "dashboard",
           filterCategory: "All",
           filterSector: "All",
           filterStatus: "All",
@@ -56,6 +67,10 @@ class KopargaonCivicApp {
       complaints: JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
       workers: JSON.parse(JSON.stringify(INITIAL_WORKERS)),
       assignmentLogs: this.getDefaultLogs(),
+      currentUser: savedUser,
+      showAuthModal: false,
+      authMode: "login",
+      pendingView: "dashboard",
       filterCategory: "All",
       filterSector: "All",
       filterStatus: "All",
@@ -78,27 +93,31 @@ class KopargaonCivicApp {
         assignedWorkerName: "Prakash Jadhav",
         type: "AUTO_ACCEPTED",
         reason: "Auto-suggested: Prakash Jadhav — Drainage Lead, Free, Home sector matches Godavari Ghat Ward.",
-        officerId: "System AI / Auto"
+        officerId: "Ward Officer S. Deshmukh"
       }
     ];
   }
 
   saveState() {
     try {
-      localStorage.setItem("kopargaon_civic_state_v2", JSON.stringify({
+      localStorage.setItem("kopargaon_civic_state_v3", JSON.stringify({
         currentView: this.state.currentView,
         isMonsoonMode: this.state.isMonsoonMode,
         complaints: this.state.complaints,
         workers: this.state.workers,
         assignmentLogs: this.state.assignmentLogs
       }));
+      if (this.state.currentUser) {
+        localStorage.setItem("kopargaon_officer_user", JSON.stringify(this.state.currentUser));
+      } else {
+        localStorage.removeItem("kopargaon_officer_user");
+      }
     } catch (e) {
       console.warn("Storage quota warning:", e);
     }
   }
 
   recalculateAll() {
-    // 1. Calculate Priority Scores for all complaints
     const scoredComplaints = this.state.complaints.map(complaint => {
       const scoreData = calculateComplaintScore(complaint, this.state.isMonsoonMode);
       return {
@@ -108,10 +127,8 @@ class KopargaonCivicApp {
       };
     });
 
-    // 2. Sort queue descending by FinalScore
     scoredComplaints.sort((a, b) => b.scoreData.finalScore - a.scoreData.finalScore);
 
-    // 3. Run Greedy Resource Allocation
     const allocationResults = runResourceAllocation(scoredComplaints);
 
     this.state.complaints = allocationResults.allocatedComplaints;
@@ -149,6 +166,8 @@ class KopargaonCivicApp {
         break;
     }
 
+    const authModalHtml = this.state.showAuthModal ? renderAuthModal(this.state) : "";
+
     root.innerHTML = `
       <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-sky-500 selection:text-white">
         ${renderNavbar(this.state)}
@@ -167,6 +186,7 @@ class KopargaonCivicApp {
             </div>
           </div>
         </footer>
+        ${authModalHtml}
       </div>
     `;
 
@@ -206,7 +226,8 @@ class KopargaonCivicApp {
     const resetBtn = document.getElementById("reset-state-btn");
     if (resetBtn) {
       resetBtn.onclick = () => {
-        if (confirm("Reset to clean ingested Kopargaon complaints?")) {
+        if (confirm("Reset to clean Kopargaon civic state?")) {
+          localStorage.removeItem("kopargaon_civic_state_v3");
           localStorage.removeItem("kopargaon_civic_state_v2");
           localStorage.removeItem("kopargaon_civic_state_v1");
           this.state = this.loadInitialState();
@@ -224,6 +245,28 @@ class KopargaonCivicApp {
       };
     }
 
+    const openAuthBtn = document.getElementById("open-auth-btn");
+    if (openAuthBtn) {
+      openAuthBtn.onclick = () => {
+        this.state.showAuthModal = true;
+        this.state.authMode = "login";
+        this.render();
+      };
+    }
+
+    const logoutBtn = document.getElementById("logout-btn");
+    if (logoutBtn) {
+      logoutBtn.onclick = () => {
+        this.state.currentUser = null;
+        this.saveState();
+        alert("Logged out of Municipal Officer account.");
+        this.navigateTo("home");
+      };
+    }
+
+    // Auth Modal Handlers
+    this.bindAuthEvents();
+
     document.querySelectorAll(".complaint-thumb-container").forEach(el => {
       const id = el.dataset.id;
       const complaint = this.state.complaints.find(c => c.id === id);
@@ -236,6 +279,96 @@ class KopargaonCivicApp {
     this.bindWorkerEvents();
     this.bindCitizenEvents();
     this.bindTaggingEvents();
+  }
+
+  bindAuthEvents() {
+    const closeAuthBtn = document.getElementById("close-auth-modal-btn");
+    if (closeAuthBtn) {
+      closeAuthBtn.onclick = () => {
+        this.state.showAuthModal = false;
+        this.render();
+      };
+    }
+
+    const tabLogin = document.getElementById("auth-tab-login");
+    const tabRegister = document.getElementById("auth-tab-register");
+    if (tabLogin) {
+      tabLogin.onclick = () => {
+        this.state.authMode = "login";
+        this.render();
+      };
+    }
+    if (tabRegister) {
+      tabRegister.onclick = () => {
+        this.state.authMode = "register";
+        this.render();
+      };
+    }
+
+    // 1-Click Demo Login
+    const quickDemoBtn = document.getElementById("quick-demo-login-btn");
+    if (quickDemoBtn) {
+      quickDemoBtn.onclick = () => {
+        this.state.currentUser = {
+          name: "S. Deshmukh",
+          role: "Ward Officer",
+          badgeId: "KMC-WARD-04",
+          ward: "Godavari Ghat Ward",
+          email: "officer.kopargaon@mahagov.in"
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
+
+    // Login Form Submit
+    const loginForm = document.getElementById("officer-login-form");
+    if (loginForm) {
+      loginForm.onsubmit = (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value;
+        const namePart = email.split('@')[0].replace('.', ' ');
+        const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+
+        this.state.currentUser = {
+          name: formattedName || "S. Deshmukh",
+          role: "Ward Officer",
+          badgeId: "KMC-OFF-2025",
+          ward: "Kopargaon Municipal Ward",
+          email: email
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
+
+    // Register Form Submit
+    const regForm = document.getElementById("officer-register-form");
+    if (regForm) {
+      regForm.onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value;
+        const badge = document.getElementById("reg-badge").value;
+        const role = document.getElementById("reg-role").value;
+        const wardId = document.getElementById("reg-ward").value;
+        const email = document.getElementById("reg-email").value;
+        const sector = getSectorById(wardId);
+
+        this.state.currentUser = {
+          name: name,
+          role: role,
+          badgeId: badge,
+          ward: sector.name,
+          email: email
+        };
+        this.state.showAuthModal = false;
+        this.saveState();
+        alert(`Account created successfully for ${name} (${role})! Opening Ward Dashboard.`);
+        this.navigateTo(this.state.pendingView || "dashboard");
+      };
+    }
   }
 
   bindDashboardEvents() {
@@ -330,7 +463,8 @@ class KopargaonCivicApp {
       acceptBtn.onclick = () => {
         const complaintId = acceptBtn.dataset.complaintId;
         const workerId = acceptBtn.dataset.workerId;
-        this.assignWorker(complaintId, workerId, "AUTO_ACCEPTED", "Algorithmic recommendation confirmed by Ward Officer.");
+        const officerName = this.state.currentUser ? `${this.state.currentUser.name} (${this.state.currentUser.role})` : "Ward Officer";
+        this.assignWorker(complaintId, workerId, "AUTO_ACCEPTED", "Algorithmic recommendation confirmed by Ward Officer.", null, officerName);
       };
     }
 
@@ -344,6 +478,10 @@ class KopargaonCivicApp {
         document.getElementById("override-complaint-id").value = complaintId;
         document.getElementById("override-suggested-id").value = suggestedId;
         
+        if (this.state.currentUser) {
+          document.getElementById("override-officer-id").value = `${this.state.currentUser.name} (${this.state.currentUser.role} - ${this.state.currentUser.ward || 'Kopargaon'})`;
+        }
+
         overrideModal.classList.remove("hidden");
         overrideModal.classList.add("flex");
       };
@@ -406,7 +544,7 @@ class KopargaonCivicApp {
       assignedWorkerName: worker.name,
       type: mode,
       reason: reason || "Standard dispatch allocation",
-      officerId: officerId || "Ward Officer"
+      officerId: officerId || (this.state.currentUser ? this.state.currentUser.name : "Ward Officer")
     });
 
     this.recalculateAll();
@@ -569,6 +707,16 @@ class KopargaonCivicApp {
   }
 
   navigateTo(view) {
+    // Authentication Guard for Ward Officer Dashboard & Worker Panel
+    if ((view === "dashboard" || view === "workers") && !this.state.currentUser) {
+      this.state.pendingView = view;
+      this.state.showAuthModal = true;
+      this.state.authMode = "login";
+      this.render();
+      return;
+    }
+
+    this.state.showAuthModal = false;
     this.state.currentView = view;
     window.scrollTo({ top: 0, behavior: "smooth" });
     this.render();
