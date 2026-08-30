@@ -1,0 +1,3726 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kopargaon Civic Priority Platform | कोपरगाव नगर परिषद (Standalone)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155;
+      border-radius: 1rem !important;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+    .leaflet-popup-tip {
+      background: #0f172a !important;
+    }
+    .custom-leaflet-tooltip {
+      background: rgba(15, 23, 42, 0.9) !important;
+      border: 1px solid #475569 !important;
+      color: #f8fafc !important;
+      font-size: 11px !important;
+      border-radius: 0.5rem !important;
+      padding: 4px 8px !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased min-h-screen">
+  <div id="app-root"></div>
+
+  <script>
+  (function() {
+
+// File: src\data\sectors.js
+// Kopargaon Sectors Data & Geographical Boundaries
+// Kopargaon Municipal Council (कोपरगाव नगर परिषद), Ahmednagar District, Maharashtra
+const SECTORS = [
+  {
+    id: "godavari_ghat",
+    name: "Godavari Ghat Ward",
+    marathiName: "गोदावरी घाट प्रभाग",
+    description: "Riverbank ward with high flood vulnerability, temples, and ghat infrastructure.",
+    center: [19.8920, 74.4820],
+    polygon: [
+      [19.8985, 74.4750],
+      [19.8995, 74.4860],
+      [19.8940, 74.4920],
+      [19.8880, 74.4880],
+      [19.8870, 74.4780],
+      [19.8920, 74.4730]
+    ],
+    population_score: 8.5, // 30%
+    infra_score: 8.0,      // 30%
+    vulnerability_score: 9.2, // 25% (High flood & waterborne risk)
+    connectivity_score: 7.0,  // 15%
+    color: "#EF4444", // High priority base
+    floodProne: true,
+    highwayCorridor: false
+  },
+  {
+    id: "nh60_corridor",
+    name: "NH-60 Highway Ward",
+    marathiName: "राष्ट्रीय महामार्ग ६० प्रभाग",
+    description: "Major highway transit bypass with high heavy vehicle traffic and accident risk.",
+    center: [19.9005, 74.4950],
+    polygon: [
+      [19.9060, 74.4880],
+      [19.9075, 74.5020],
+      [19.8960, 74.5060],
+      [19.8935, 74.4930]
+    ],
+    population_score: 6.5,
+    infra_score: 9.0,
+    vulnerability_score: 6.0,
+    connectivity_score: 9.5, // Critical highway link
+    color: "#F97316",
+    floodProne: false,
+    highwayCorridor: true
+  },
+  {
+    id: "station_bazar",
+    name: "Station & Central Bazar Ward",
+    marathiName: "रेल्वे स्टेशन व मुख्य बाजारपेठ",
+    description: "High density commercial heart, daily vegetable market, railway station corridor.",
+    center: [19.8910, 74.4710],
+    polygon: [
+      [19.8960, 74.4660],
+      [19.8970, 74.4760],
+      [19.8860, 74.4770],
+      [19.8850, 74.4670]
+    ],
+    population_score: 9.5, // Dense commercial/transit
+    infra_score: 8.5,
+    vulnerability_score: 7.5,
+    connectivity_score: 8.5,
+    color: "#EF4444",
+    floodProne: false,
+    highwayCorridor: false
+  },
+  {
+    id: "sanjivani_road",
+    name: "Sanjivani Road Ward",
+    marathiName: "संजीवनी रोड प्रभाग",
+    description: "Educational and healthcare belt, engineering college, residential neighborhoods.",
+    center: [19.8820, 74.4720],
+    polygon: [
+      [19.8860, 74.4670],
+      [19.8870, 74.4780],
+      [19.8760, 74.4800],
+      [19.8750, 74.4680]
+    ],
+    population_score: 9.0,
+    infra_score: 7.5,
+    vulnerability_score: 6.0,
+    connectivity_score: 8.0,
+    color: "#F97316",
+    floodProne: false,
+    highwayCorridor: false
+  },
+  {
+    id: "midc_industrial",
+    name: "MIDC / Industrial Road Ward",
+    marathiName: "एमआयडीसी औद्योगिक क्षेत्र",
+    description: "Industrial estate, sugar factory access roads, heavy water supply mains.",
+    center: [19.8760, 74.4600],
+    polygon: [
+      [19.8840, 74.4520],
+      [19.8850, 74.4660],
+      [19.8700, 74.4670],
+      [19.8690, 74.4530]
+    ],
+    population_score: 4.5,
+    infra_score: 8.0,
+    vulnerability_score: 6.5,
+    connectivity_score: 7.5,
+    color: "#F59E0B",
+    floodProne: false,
+    highwayCorridor: false
+  },
+  {
+    id: "shirdi_road",
+    name: "Shirdi Road Ward",
+    marathiName: "शिर्डी रोड प्रभाग",
+    description: "Southern pilgrimage gateway corridor, tourist transit, expanding suburbs.",
+    center: [19.8670, 74.4880],
+    polygon: [
+      [19.8740, 74.4800],
+      [19.8750, 74.4950],
+      [19.8600, 74.4960],
+      [19.8590, 74.4810]
+    ],
+    population_score: 5.5,
+    infra_score: 5.0,
+    vulnerability_score: 4.0,
+    connectivity_score: 8.0,
+    color: "#EAB308",
+    floodProne: false,
+    highwayCorridor: false
+  }
+];
+function getSectorById(sectorId) {
+  return SECTORS.find(s => s.id === sectorId) || SECTORS[0];
+}
+
+
+// File: src\data\resourcePools.js
+// Resource Pool Capacities per Municipal Cycle
+// Kopargaon Municipal Council
+const INITIAL_RESOURCE_POOLS = {
+  "road_civil": {
+    department: "Road / Civil Works",
+    marathiDept: "रस्ते व सार्वजनिक बांधकाम",
+    categoryKey: "Potholes",
+    capacity_per_cycle: 16, // Crew hours available
+    unit_cost_per_job: 4,   // 4 crew hours per pothole repair
+    unit_label: "crew-hrs",
+    color: "#F97316", // Orange/Amber
+    icon: "construction"
+  },
+  "plumbing": {
+    department: "Water Supply & Plumbing",
+    marathiDept: "पाणी पुरवठा विभाग",
+    categoryKey: "Water Pipeline",
+    capacity_per_cycle: 12, // Crew hours available
+    unit_cost_per_job: 4,   // 4 crew hours per pipeline fix
+    unit_label: "crew-hrs",
+    color: "#3B82F6", // Blue
+    icon: "droplet"
+  },
+  "drainage": {
+    department: "Drainage & Sewerage",
+    marathiDept: "सांडपाणी व गटार व्यवस्थापन",
+    categoryKey: "Drainage",
+    capacity_per_cycle: 12, // Crew hours available
+    unit_cost_per_job: 4,   // 4 crew hours per drainage de-clog
+    unit_label: "crew-hrs",
+    color: "#10B981", // Emerald
+    icon: "waves"
+  },
+  "electrical": {
+    department: "Electrical & Streetlights",
+    marathiDept: "विद्युत व पथदिवे विभाग",
+    categoryKey: "Streetlights",
+    capacity_per_cycle: 10, // Crew hours available
+    unit_cost_per_job: 2,   // 2 crew hours per streetlight fix
+    unit_label: "crew-hrs",
+    color: "#EAB308", // Yellow
+    icon: "lightbulb"
+  }
+};
+
+
+// File: src\data\workers.js
+// Kopargaon Municipal Repair Crew Database
+// Kopargaon Municipal Council
+const INITIAL_WORKERS = [
+  {
+    id: "w_01",
+    name: "Ramesh Kale",
+    marathiName: "रमेश काळे",
+    department: "Electrical",
+    departmentKey: "electrical",
+    status: "Free", // Free | Busy | Leave
+    active_job_count: 0,
+    home_sector_id: "sanjivani_road",
+    phone: "+91 98220 12451",
+    skill_level: "Senior Electrician (8 yrs exp)",
+    vehicle: "MH-17-BC-4412 (Utility Van)",
+    avatar: "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_02",
+    name: "Sunil Patil",
+    marathiName: "सुनील पाटील",
+    department: "Electrical",
+    departmentKey: "electrical",
+    status: "Busy",
+    active_job_count: 2,
+    home_sector_id: "station_bazar",
+    phone: "+91 94231 67890",
+    skill_level: "Lineman Specialist (5 yrs exp)",
+    vehicle: "MH-17-AK-8821 (Scooter)",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_03",
+    name: "Dnyaneshwar Shinde",
+    marathiName: "ज्ञानेश्वर शिंदे",
+    department: "Road/Civil",
+    departmentKey: "road_civil",
+    status: "Free",
+    active_job_count: 0,
+    home_sector_id: "nh60_corridor",
+    phone: "+91 98901 23456",
+    skill_level: "Road Surface & Masonry Lead (10 yrs exp)",
+    vehicle: "MH-17-TR-1044 (Patching Truck)",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_04",
+    name: "Vinod Deshmukh",
+    marathiName: "विनोद देशमुख",
+    department: "Road/Civil",
+    departmentKey: "road_civil",
+    status: "Free",
+    active_job_count: 1,
+    home_sector_id: "godavari_ghat",
+    phone: "+91 97654 32109",
+    skill_level: "Civil Mason (6 yrs exp)",
+    vehicle: "MH-17-BX-3390 (Tipper)",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_05",
+    name: "Babasaheb Gaikwad",
+    marathiName: "बाबासाहेब गायकवाड",
+    department: "Plumbing",
+    departmentKey: "plumbing",
+    status: "Free",
+    active_job_count: 0,
+    home_sector_id: "godavari_ghat",
+    phone: "+91 99223 45678",
+    skill_level: "Pipeline Hydraulic Technician (12 yrs exp)",
+    vehicle: "MH-17-CW-5561 (Pipeline Rig)",
+    avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_06",
+    name: "Anand Thorat",
+    marathiName: "आनंद थोरात",
+    department: "Plumbing",
+    departmentKey: "plumbing",
+    status: "Busy",
+    active_job_count: 2,
+    home_sector_id: "midc_industrial",
+    phone: "+91 98234 56789",
+    skill_level: "Plumber (4 yrs exp)",
+    vehicle: "MH-17-DP-7714 (Utility Cart)",
+    avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_07",
+    name: "Prakash Jadhav",
+    marathiName: "प्रकाश जाधव",
+    department: "Drainage",
+    departmentKey: "drainage",
+    status: "Free",
+    active_job_count: 0,
+    home_sector_id: "godavari_ghat",
+    phone: "+91 94220 98765",
+    skill_level: "Sewage & Suction Machine Operator (9 yrs exp)",
+    vehicle: "MH-17-SK-9988 (Jetting Machine)",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_08",
+    name: "Sachin More",
+    marathiName: "सचिन मोरे",
+    department: "Drainage",
+    departmentKey: "drainage",
+    status: "Leave",
+    active_job_count: 0,
+    home_sector_id: "shirdi_road",
+    phone: "+91 98601 11223",
+    skill_level: "Drainage Technician (5 yrs exp)",
+    vehicle: "On Medical Leave",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_09",
+    name: "Sandip Tambe",
+    marathiName: "संदीप तांबे",
+    department: "Road/Civil",
+    departmentKey: "road_civil",
+    status: "Free",
+    active_job_count: 0,
+    home_sector_id: "station_bazar",
+    phone: "+91 98811 44556",
+    skill_level: "Asphalt & Paver Specialist (7 yrs exp)",
+    vehicle: "MH-17-EM-2219 (Road Roller Team)",
+    avatar: "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "w_10",
+    name: "Nitin Kulkarni",
+    marathiName: "नितीन कुलकर्णी",
+    department: "Electrical",
+    departmentKey: "electrical",
+    status: "Free",
+    active_job_count: 0,
+    home_sector_id: "midc_industrial",
+    phone: "+91 99702 33445",
+    skill_level: "Electrical Substation Tech (6 yrs exp)",
+    vehicle: "MH-17-GG-6632 (Ladder Van)",
+    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80"
+  }
+];
+function getWorkerById(workerId) {
+  return INITIAL_WORKERS.find(w => w.id === workerId) || null;
+}
+
+
+// File: src\data\initialComplaints.js
+// Curated Kopargaon Civic Complaints Dataset
+// Kopargaon Municipal Council
+const INITIAL_COMPLAINTS = [
+  {
+    id: "KPG-2025-081",
+    title: "Water leakage through drainage",
+    marathiTitle: "सांडपाणी व गटारातून गळती",
+    category: "Drainage",
+    categoryKey: "drainage",
+    departmentKey: "drainage",
+    category_severity: 9.0, // Drainage severity (7-9)
+    image_url: "assets/water_leakage_drainage.jpg",
+    sector_id: "godavari_ghat",
+    lat: 19.896987,
+    lng: 74.505410,
+    address_landmark: "Near Godavari Old Bridge Approach, Kopargaon",
+    date_reported: "2025-05-29 11:45 AM",
+    days_open: 4,
+    citizen_name: "Ganesh Shinde",
+    citizen_phone: "+91 98221 55432",
+    status: "Pending", // Pending | Assigned | In Progress | Resolved | Deferred
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-042",
+    title: "Pothole on Road",
+    marathiTitle: "रस्त्यावरील मोठा खड्डा",
+    category: "Potholes",
+    categoryKey: "potholes",
+    departmentKey: "road_civil",
+    category_severity: 7.0, // Potholes severity (5-7)
+    image_url: "assets/pothole_road.jpg",
+    sector_id: "nh60_corridor",
+    lat: 19.900486,
+    lng: 74.494992,
+    address_landmark: "NH-60 Highway Bypass near Ahmednagar-Manmad Junction",
+    date_reported: "2025-05-29 11:35 AM",
+    days_open: 3,
+    citizen_name: "Vikram Jagtap",
+    citizen_phone: "+91 94230 88129",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-103",
+    title: "Street light not present",
+    marathiTitle: "पथदिवा कार्यरत नसणे / अंधार",
+    category: "Streetlights",
+    categoryKey: "streetlights",
+    departmentKey: "electrical",
+    category_severity: 5.5, // Streetlights severity (4-6)
+    image_url: "assets/streetlight_issue.jpg",
+    sector_id: "sanjivani_road",
+    lat: 19.911247,
+    lng: 74.464738,
+    address_landmark: "Sanjivani College Approach Road, Near Girl's Hostel",
+    date_reported: "2025-05-29 12:05 PM",
+    days_open: 5,
+    citizen_name: "Pooja Kulkarni",
+    citizen_phone: "+91 99701 44321",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 2
+  },
+  {
+    id: "KPG-2025-019",
+    title: "Main Water Supply Pipeline Rupture near Pumping Station",
+    marathiTitle: "गोदावरी जलशुद्धीकरण केंद्राजवळ मुख्य जलवाहिनी फुटली",
+    category: "Water Pipeline",
+    categoryKey: "water_pipeline",
+    departmentKey: "plumbing",
+    category_severity: 9.5, // High health & water supply risk
+    image_url: "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?w=600&auto=format&fit=crop&q=80",
+    sector_id: "godavari_ghat",
+    lat: 19.8942,
+    lng: 74.4815,
+    address_landmark: "Godavari Pumping Station Road, Ward 1",
+    date_reported: "2025-05-27 08:30 AM",
+    days_open: 6,
+    citizen_name: "Mahesh Joshi",
+    citizen_phone: "+91 98810 23411",
+    status: "In Progress",
+    assigned_worker_id: "w_05",
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-027",
+    title: "Deep Pothole Cluster on Heavy Freight Highway Corridor",
+    marathiTitle: "महामार्गावर अवजड वाहतूक पट्ट्यात खड्ड्यांची मालिका",
+    category: "Potholes",
+    categoryKey: "potholes",
+    departmentKey: "road_civil",
+    category_severity: 7.5,
+    image_url: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80",
+    sector_id: "nh60_corridor",
+    lat: 19.9025,
+    lng: 74.4980,
+    address_landmark: "NH-60 Flyover Ramp, Kopargaon North Bypass",
+    date_reported: "2025-05-26 04:15 PM",
+    days_open: 7,
+    citizen_name: "Santosh Pawar",
+    citizen_phone: "+91 97632 99014",
+    status: "In Progress",
+    assigned_worker_id: "w_03",
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-055",
+    title: "Stormwater Nullah Blockage with Silt near Main Market",
+    marathiTitle: "मुख्य बाजारपेठेत पावसाळी नाल्यात गाळ साचल्याने तुंबणे",
+    category: "Drainage",
+    categoryKey: "drainage",
+    departmentKey: "drainage",
+    category_severity: 8.5,
+    image_url: "https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=600&auto=format&fit=crop&q=80",
+    sector_id: "station_bazar",
+    lat: 19.8910,
+    lng: 74.4720,
+    address_landmark: "Behind Subhash Chowk Vegetable Market",
+    date_reported: "2025-05-28 09:10 AM",
+    days_open: 5,
+    citizen_name: "Rafiq Tamboli",
+    citizen_phone: "+91 94222 31089",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-063",
+    title: "Underground Pipeline Seepage near MIDC Gate No. 2",
+    marathiTitle: "एमआयडीसी प्रवेशद्वार क्र. २ जवळ भूमिगत पाईपलाईन गळती",
+    category: "Water Pipeline",
+    categoryKey: "water_pipeline",
+    departmentKey: "plumbing",
+    category_severity: 8.2,
+    image_url: "https://images.unsplash.com/photo-1584467735815-f778f274e296?w=600&auto=format&fit=crop&q=80",
+    sector_id: "midc_industrial",
+    lat: 19.8780,
+    lng: 74.4620,
+    address_landmark: "MIDC Industrial Estate, Gate No. 2",
+    date_reported: "2025-05-31 02:20 PM",
+    days_open: 2,
+    citizen_name: "Kishor Bankar",
+    citizen_phone: "+91 99230 45612",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-072",
+    title: "High-Mast Floodlight Outage at Shirdi Naka Junction",
+    marathiTitle: "शिर्डी नाका चौकातील हायमास्ट दिवा बंद पडणे",
+    category: "Streetlights",
+    categoryKey: "streetlights",
+    departmentKey: "electrical",
+    category_severity: 6.0,
+    image_url: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&auto=format&fit=crop&q=80",
+    sector_id: "shirdi_road",
+    lat: 19.8670,
+    lng: 74.4890,
+    address_landmark: "Shirdi Naka Chowk, Southern Gateway",
+    date_reported: "2025-05-25 07:45 PM",
+    days_open: 8,
+    citizen_name: "Amol Gorde",
+    citizen_phone: "+91 98909 77810",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 2
+  },
+  {
+    id: "KPG-2025-089",
+    title: "Open Drainage Chamber without Concrete Lid near College Gate",
+    marathiTitle: "संजीवनी कॉलेज गेटजवळ उघडे चेंबर (अपघाताचा धोका)",
+    category: "Drainage",
+    categoryKey: "drainage",
+    departmentKey: "drainage",
+    category_severity: 8.0,
+    image_url: "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?w=600&auto=format&fit=crop&q=80",
+    sector_id: "sanjivani_road",
+    lat: 19.8835,
+    lng: 74.4710,
+    address_landmark: "Opposite Sanjivani Polytech Main Gate",
+    date_reported: "2025-05-30 10:15 AM",
+    days_open: 3,
+    citizen_name: "Snehal Dange",
+    citizen_phone: "+91 94033 12908",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-094",
+    title: "Cracked Bitumen & Edge Drop on Station Approach Road",
+    marathiTitle: "रेल्वे स्टेशन जोड रस्त्यावर डांबरीकरण उखडणे व खड्डे",
+    category: "Potholes",
+    categoryKey: "potholes",
+    departmentKey: "road_civil",
+    category_severity: 6.2,
+    image_url: "https://images.unsplash.com/photo-1578991624414-276ef23a534f?w=600&auto=format&fit=crop&q=80",
+    sector_id: "station_bazar",
+    lat: 19.8970,
+    lng: 74.4690,
+    address_landmark: "Kopargaon Railway Station Road near Goods Shed",
+    date_reported: "2025-06-01 03:00 PM",
+    days_open: 1,
+    citizen_name: "Balasaheb Auti",
+    citizen_phone: "+91 98231 66723",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-111",
+    title: "Drinking Water Pipeline Leakage causing Low Pressure in Ward 4",
+    marathiTitle: "प्रभाग क्र. ४ मध्ये पिण्याच्या पाण्याची पाईपलाईन फुटल्याने पाणीटंचाई",
+    category: "Water Pipeline",
+    categoryKey: "water_pipeline",
+    departmentKey: "plumbing",
+    category_severity: 8.8,
+    image_url: "https://images.unsplash.com/photo-1527018601619-a508a2be00cd?w=600&auto=format&fit=crop&q=80",
+    sector_id: "godavari_ghat",
+    lat: 19.8890,
+    lng: 74.4850,
+    address_landmark: "Bet Kopargaon Bridge End, Ward 4",
+    date_reported: "2025-05-29 01:20 PM",
+    days_open: 4,
+    citizen_name: "Sudhir Gangurde",
+    citizen_phone: "+91 97660 44199",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 4
+  },
+  {
+    id: "KPG-2025-120",
+    title: "Streetlight Pole Sparking & Blackout near Shivaji Maharaj Chowk",
+    marathiTitle: "छत्रपती शिवाजी महाराज चौकात पथदिव्याच्या खांबावर स्पार्किंग",
+    category: "Streetlights",
+    categoryKey: "streetlights",
+    departmentKey: "electrical",
+    category_severity: 6.5,
+    image_url: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600&auto=format&fit=crop&q=80",
+    sector_id: "station_bazar",
+    lat: 19.8875,
+    lng: 74.4750,
+    address_landmark: "Shivaji Maharaj Chowk, Central Traffic Circle",
+    date_reported: "2025-05-31 08:15 PM",
+    days_open: 2,
+    citizen_name: "Pradeep Bidkar",
+    citizen_phone: "+91 98818 55670",
+    status: "Pending",
+    assigned_worker_id: null,
+    resource_hours: 2
+  }
+];
+
+
+// File: src\algorithms\geoUtils.js
+// Geographic & Spatial Utilities for Kopargaon
+// Matches google.maps.geometry.poly.containsLocation logic
+
+/**
+ * Ray-casting algorithm to test if a [lat, lng] point is inside a polygon [[lat, lng], ...]
+ * @param {Array<number>} point [lat, lng]
+ * @param {Array<Array<number>>} polygon Array of [lat, lng]
+ * @returns {boolean}
+ */
+function isPointInPolygon(point, polygon) {
+  const [x, y] = point; // lat, lng
+  let inside = false;
+
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i][0], yi = polygon[i][1];
+    const xj = polygon[j][0], yj = polygon[j][1];
+
+    const intersect = ((yi > y) !== (yj > y)) &&
+      (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+
+    if (intersect) inside = !inside;
+  }
+
+  return inside;
+}
+
+/**
+ * Auto-detects the Kopargaon sector that contains a given lat/lng point,
+ * or returns the closest sector by centroid distance if outside all boundaries.
+ */
+function detectSectorForPoint(lat, lng) {
+  const point = [Number(lat), Number(lng)];
+
+  // 1. Exact polygon containment test
+  for (const sector of SECTORS) {
+    if (sector.polygon && isPointInPolygon(point, sector.polygon)) {
+      return { sector, method: "exact_polygon" };
+    }
+  }
+
+  // 2. Nearest centroid fallback
+  let minDistance = Infinity;
+  let nearestSector = SECTORS[0];
+
+  for (const sector of SECTORS) {
+    const dist = calculateDistance(lat, lng, sector.center[0], sector.center[1]);
+    if (dist < minDistance) {
+      minDistance = dist;
+      nearestSector = sector;
+    }
+  }
+
+  return { sector: nearestSector, method: "nearest_centroid", distanceKm: minDistance.toFixed(2) };
+}
+
+/**
+ * Haversine formula for distance between two points in km
+ */
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371; // Earth radius in km
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+
+// File: src\algorithms\priorityScoring.js
+// Core Priority Scoring Algorithm for Kopargaon Municipal Council
+
+/**
+ * Calculates sector score from its components
+ * SectorScore = population(30%) + critical_infra(30%) + vulnerability_history(25%) + connectivity(15%)
+ */
+function calculateSectorScore(sector, isMonsoonMode = false) {
+  if (!sector) return 5.0;
+
+  let vuln = sector.vulnerability_score;
+  let conn = sector.connectivity_score;
+
+  // Monsoon Mode: Godavari riverbanks face increased flood/drainage vulnerability
+  if (isMonsoonMode && sector.floodProne) {
+    vuln = Math.min(10.0, vuln + 1.5);
+  }
+
+  const score = (sector.population_score * 0.30) +
+                (sector.infra_score * 0.30) +
+                (vuln * 0.25) +
+                (conn * 0.15);
+
+  return Number(score.toFixed(2));
+}
+
+/**
+ * Calculates Final Priority Score for a complaint
+ * FinalScore = (CategorySeverity * 0.65) + (SectorScore * 0.35) + AgingBonus
+ * AgingBonus = +0.1 per day open, capped at +2.0
+ */
+function calculateComplaintScore(complaint, isMonsoonMode = false) {
+  const sector = getSectorById(complaint.sector_id);
+  const sectorScore = calculateSectorScore(sector, isMonsoonMode);
+
+  let categorySeverity = Number(complaint.category_severity) || 5.0;
+
+  // Monsoon Mode: Drainage issues get higher priority due to overflow & disease risk
+  let monsoonBonus = 0;
+  if (isMonsoonMode && (complaint.categoryKey === 'drainage' || complaint.category === 'Drainage')) {
+    monsoonBonus = 1.0;
+  }
+
+  // Highway Safety: NH-60 pothole safety weighting
+  let highwayBonus = 0;
+  if (sector.highwayCorridor && (complaint.categoryKey === 'potholes' || complaint.category === 'Potholes')) {
+    highwayBonus = 0.5;
+  }
+
+  const effectiveSeverity = Math.min(10.0, categorySeverity + monsoonBonus + highwayBonus);
+
+  // Aging bonus: +0.1 per day open, capped at +2.0
+  const daysOpen = Number(complaint.days_open) || 0;
+  const agingBonus = Number(Math.min(daysOpen * 0.1, 2.0).toFixed(2));
+
+  const severityContribution = Number((effectiveSeverity * 0.65).toFixed(2));
+  const sectorContribution = Number((sectorScore * 0.35).toFixed(2));
+  const rawFinalScore = severityContribution + sectorContribution + agingBonus;
+  const finalScore = Number(rawFinalScore.toFixed(2));
+
+  // Determine Priority Tier
+  let tier = "Low";
+  let tierColor = "green"; // < 4.0
+  let badgeBg = "bg-emerald-500/10 text-emerald-500 border-emerald-500/30";
+  let hexColor = "#10B981";
+
+  if (finalScore >= 8.0) {
+    tier = "Critical";
+    tierColor = "red";
+    badgeBg = "bg-rose-500/10 text-rose-500 border-rose-500/30";
+    hexColor = "#EF4444";
+  } else if (finalScore >= 6.0) {
+    tier = "High";
+    tierColor = "orange";
+    badgeBg = "bg-amber-500/10 text-amber-500 border-amber-500/30";
+    hexColor = "#F97316";
+  } else if (finalScore >= 4.0) {
+    tier = "Medium";
+    tierColor = "yellow";
+    badgeBg = "bg-yellow-500/10 text-yellow-500 border-yellow-500/30";
+    hexColor = "#EAB308";
+  }
+
+  // Auto-generate Plain-Language Explanation Sentence
+  let explanation = generateScoreExplanation(complaint, sector, effectiveSeverity, sectorScore, agingBonus, isMonsoonMode);
+
+  return {
+    finalScore,
+    categorySeverity: effectiveSeverity,
+    baseSeverity: categorySeverity,
+    severityContribution,
+    sectorScore,
+    sectorContribution,
+    agingBonus,
+    daysOpen,
+    tier,
+    tierColor,
+    badgeBg,
+    hexColor,
+    explanation,
+    isMonsoonBoosted: monsoonBonus > 0 || (isMonsoonMode && sector.floodProne)
+  };
+}
+
+function generateScoreExplanation(complaint, sector, severity, sectorScore, agingBonus, isMonsoonMode) {
+  const categoryName = complaint.category;
+  const sectorName = sector.name;
+
+  if (complaint.category === "Water Pipeline") {
+    return `High utility & health risk (${severity}/10) in ${sectorName} (Sector Score: ${sectorScore}) + ${agingBonus} aging bonus due to ${complaint.days_open} days open.`;
+  } else if (complaint.category === "Drainage") {
+    if (isMonsoonMode && sector.floodProne) {
+      return `Elevated flood hazard (+1.0 Monsoon boost) along Godavari riverbank in ${sectorName} with severe drainage backflow risk.`;
+    }
+    return `Disease & overflow risk (${severity}/10) in ${sectorName} (Score: ${sectorScore}) with ${agingBonus} aging compensation.`;
+  } else if (complaint.category === "Potholes") {
+    if (sector.highwayCorridor) {
+      return `Critical accident hazard along heavy-vehicle NH-60 transit corridor (${severity}/10) taking precedence over local feeder lanes.`;
+    }
+    return `Road safety hazard (${severity}/10) in ${sectorName} (Sector Score: ${sectorScore}) with +${agingBonus} days open adjustment.`;
+  } else {
+    // Streetlights
+    return `Night public safety concern (${severity}/10) in ${sectorName} (Sector Score: ${sectorScore}), scheduled based on neighborhood transit volume.`;
+  }
+}
+
+
+// File: src\algorithms\resourceAllocation.js
+// Greedy Resource Allocation Engine
+// Kopargaon Municipal Council
+
+/**
+ * Runs greedy resource allocation over a prioritized complaints list
+ * @param {Array} rankedComplaints - complaints already sorted by FinalScore descending
+ * @param {Object} customPools - optional override for resource capacities
+ * @returns {Object} { allocatedComplaints, updatedPools, deferredList, summaryStats }
+ */
+function runResourceAllocation(rankedComplaints, customPools = null) {
+  // Deep clone pools to track cycle usage
+  const pools = JSON.parse(JSON.stringify(customPools || INITIAL_RESOURCE_POOLS));
+
+  // Initialize usage
+  Object.keys(pools).forEach(deptKey => {
+    pools[deptKey].capacity_used = 0;
+    pools[deptKey].jobs_allocated = 0;
+    pools[deptKey].jobs_deferred = 0;
+  });
+
+  const allocatedComplaints = [];
+  const deferredList = [];
+
+  rankedComplaints.forEach((complaint, index) => {
+    const deptKey = complaint.departmentKey;
+    const pool = pools[deptKey];
+    const unitCost = pool ? pool.unit_cost_per_job : 4;
+
+    const item = { ...complaint };
+
+    if (item.status === "Resolved") {
+      // Already resolved, does not consume active maintenance slot
+      item.allocation_status = "Resolved";
+      item.allocation_reason = "Completed and closed by Municipal field officer.";
+      allocatedComplaints.push(item);
+      return;
+    }
+
+    if (pool && (pool.capacity_used + unitCost <= pool.capacity_per_cycle)) {
+      // Slot available! Allocate resource
+      pool.capacity_used += unitCost;
+      pool.jobs_allocated += 1;
+
+      item.allocation_status = "Allocated";
+      if (item.status === "Pending" || item.status === "Deferred") {
+        item.status = "Allocated";
+      }
+      item.allocation_reason = `Resource slot confirmed: ${pool.department} (${pool.capacity_used}/${pool.capacity_per_cycle} crew-hrs committed). Ranked #${index + 1} overall.`;
+      item.capacity_slot = pool.jobs_allocated;
+
+      allocatedComplaints.push(item);
+    } else {
+      // Capacity exhausted for this department in this cycle
+      if (pool) {
+        pool.jobs_deferred += 1;
+      }
+      
+      item.allocation_status = "Deferred";
+      if (item.status === "Pending" || item.status === "Allocated") {
+        item.status = "Deferred";
+      }
+
+      const reason = generateDeferredReason(item, pool, index + 1);
+      item.deferred_reason = reason;
+      item.allocation_reason = reason;
+
+      allocatedComplaints.push(item);
+      deferredList.push(item);
+    }
+  });
+
+  const summaryStats = {
+    totalComplaints: rankedComplaints.length,
+    allocatedCount: allocatedComplaints.filter(c => c.allocation_status === "Allocated" || c.status === "In Progress" || c.status === "Assigned").length,
+    deferredCount: deferredList.length,
+    resolvedCount: allocatedComplaints.filter(c => c.status === "Resolved").length
+  };
+
+  return {
+    allocatedComplaints,
+    updatedPools: pools,
+    deferredList,
+    summaryStats
+  };
+}
+
+function generateDeferredReason(complaint, pool, rank) {
+  const deptName = pool ? pool.department : "Municipal repair crew";
+  const capacity = pool ? pool.capacity_per_cycle : 16;
+
+  if (complaint.category === "Potholes") {
+    return `${deptName} capacity exhausted (${capacity}/${capacity} crew-hrs) after higher-priority arterial road and NH-60 repairs. Deferred to next dispatch cycle.`;
+  } else if (complaint.category === "Water Pipeline") {
+    return `Plumbing emergency crew at full deployment capacity (${capacity}/${capacity} hrs). Non-rupture seepage held for secondary maintenance batch.`;
+  } else if (complaint.category === "Drainage") {
+    return `Suction jetting machine capacity fully engaged (${capacity}/${capacity} hrs) on high-risk Godavari/Bazar nullah blockages. Scheduled for rotation.`;
+  } else {
+    return `Electrical crew capacity limit reached (${capacity}/${capacity} hrs). Critical junction high-masts prioritized ahead of residential lane fix.`;
+  }
+}
+
+
+// File: src\algorithms\workerSuggestion.js
+// Worker Suggestion Engine
+// Kopargaon Municipal Council
+
+/**
+ * Auto-suggests the best fit worker for a given complaint
+ * @param {Object} complaint 
+ * @param {Array} workers 
+ * @returns {Object} { suggestedWorker, reason, scoreExplanation, alternativeWorkers }
+ */
+function suggestWorkerForComplaint(complaint, workers) {
+  if (!complaint || !workers || workers.length === 0) {
+    return { suggestedWorker: null, reason: "No workers available in database." };
+  }
+
+  const deptKey = complaint.departmentKey;
+  const sector = getSectorById(complaint.sector_id);
+
+  // 1. Filter workers by matching department (excluding on leave)
+  const deptWorkers = workers.filter(w => w.departmentKey === deptKey && w.status !== "Leave");
+
+  if (deptWorkers.length === 0) {
+    // Fallback: any non-leave worker
+    const anyWorkers = workers.filter(w => w.status !== "Leave");
+    if (anyWorkers.length === 0) {
+      return { suggestedWorker: null, reason: "All department workers are currently on leave or unavailable." };
+    }
+  }
+
+  const candidatePool = deptWorkers.length > 0 ? deptWorkers : workers.filter(w => w.status !== "Leave");
+
+  // 2. Score candidates:
+  // - Free status: +100 points
+  // - 0 active jobs: +50 points (or -25 points per active job)
+  // - Proximity / Home sector match: +40 points
+  const scoredWorkers = candidatePool.map(worker => {
+    let score = 0;
+    let reasons = [];
+
+    // Department match
+    if (worker.departmentKey === deptKey) {
+      score += 100;
+      reasons.push("Exact department match");
+    } else {
+      reasons.push("Cross-department auxiliary");
+    }
+
+    // Availability
+    if (worker.status === "Free") {
+      score += 60;
+      reasons.push("Status: Free");
+    } else if (worker.status === "Busy") {
+      score += 10;
+      reasons.push(`Status: Busy (${worker.active_job_count} active jobs)`);
+    }
+
+    // Workload penalty
+    score -= (worker.active_job_count * 15);
+
+    // Proximity / Home sector match
+    const isHomeMatch = worker.home_sector_id === complaint.sector_id;
+    if (isHomeMatch) {
+      score += 40;
+      reasons.push(`Home sector matches (${sector.name})`);
+    }
+
+    return {
+      worker,
+      score,
+      reasons,
+      isHomeMatch
+    };
+  });
+
+  // Sort descending by score
+  scoredWorkers.sort((a, b) => b.score - a.score);
+
+  const bestCandidate = scoredWorkers[0];
+  const suggestedWorker = bestCandidate.worker;
+
+  // Build clean one-line reason
+  let reason = `Suggested: ${suggestedWorker.name} — ${suggestedWorker.department} Dept, ${suggestedWorker.status} (${suggestedWorker.active_job_count} active jobs)${bestCandidate.isHomeMatch ? `, Home sector matches ${sector.name}` : `, Nearest available specialist`}.`;
+
+  return {
+    suggestedWorker,
+    reason,
+    score: bestCandidate.score,
+    alternativeWorkers: scoredWorkers.slice(1).map(s => s.worker)
+  };
+}
+
+
+// File: src\utils\imageValidator.js
+// Live Image Quality & Clarity Validator
+// Simulates edge/mobile incomplete-data QA check for civic photo uploads
+
+/**
+ * Validates an image for blur, darkness, overexposure, and corrupt/blank captures
+ * @param {string|File|Blob} imageSource - URL or File object
+ * @returns {Promise<{passed: boolean, reason?: string, metrics: Object}>}
+ */
+async function validateImageClarity(imageSource) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // Scale down for fast processing
+        const width = 128;
+        const height = 128;
+        canvas.width = width;
+        canvas.height = height;
+
+        ctx.drawImage(img, 0, 0, width, height);
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const data = imageData.data;
+
+        let totalBrightness = 0;
+        const grayValues = [];
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          // Standard ITU-R BT.601 luminance
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          grayValues.push(gray);
+          totalBrightness += gray;
+        }
+
+        const avgBrightness = totalBrightness / grayValues.length;
+
+        // Compute variance (contrast / edge detail indicator)
+        let varianceSum = 0;
+        for (let i = 0; i < grayValues.length; i++) {
+          const diff = grayValues[i] - avgBrightness;
+          varianceSum += diff * diff;
+        }
+        const variance = varianceSum / grayValues.length;
+        const stdDev = Math.sqrt(variance);
+
+        // Compute adjacent pixel differences (Laplacian gradient approximation for blur)
+        let edgeGradientSum = 0;
+        for (let y = 0; y < height - 1; y++) {
+          for (let x = 0; x < width - 1; x++) {
+            const idx = y * width + x;
+            const diffX = Math.abs(grayValues[idx] - grayValues[idx + 1]);
+            const diffY = Math.abs(grayValues[idx] - grayValues[idx + width]);
+            edgeGradientSum += (diffX + diffY);
+          }
+        }
+        const avgEdgeGradient = edgeGradientSum / ((width - 1) * (height - 1));
+
+        const metrics = {
+          avgBrightness: Number(avgBrightness.toFixed(1)),
+          stdDev: Number(stdDev.toFixed(1)),
+          edgeClarity: Number(avgEdgeGradient.toFixed(1))
+        };
+
+        // Check darkness (< 22)
+        if (avgBrightness < 22) {
+          return resolve({
+            passed: false,
+            reason: "Image too dark / underexposed — site details not identifiable. Please re-upload under adequate lighting.",
+            metrics
+          });
+        }
+
+        // Check washed out / overexposed (> 245)
+        if (avgBrightness > 245 && stdDev < 15) {
+          return resolve({
+            passed: false,
+            reason: "Image overexposed or blank — infrastructure features washed out. Please re-upload a clear photo.",
+            metrics
+          });
+        }
+
+        // Check severe blur / solid blank surface (very low edge gradient or standard deviation)
+        if (avgEdgeGradient < 2.5 && stdDev < 10) {
+          return resolve({
+            passed: false,
+            reason: "Image unclear / blurry — municipal AI validation could not detect sharp defect edges. Please re-upload.",
+            metrics
+          });
+        }
+
+        // Quality check passed!
+        return resolve({
+          passed: true,
+          metrics
+        });
+      } catch (err) {
+        console.warn("Canvas analysis fallback:", err);
+        return resolve({
+          passed: true,
+          metrics: { note: "Bypassed on cross-origin restrictions" }
+        });
+      }
+    };
+
+    img.onerror = () => {
+      resolve({
+        passed: false,
+        reason: "Failed to load image file. File may be corrupt.",
+        metrics: {}
+      });
+    };
+
+    if (typeof imageSource === "string") {
+      img.src = imageSource;
+    } else if (imageSource instanceof File || imageSource instanceof Blob) {
+      img.src = URL.createObjectURL(imageSource);
+    } else {
+      resolve({ passed: false, reason: "Invalid image source", metrics: {} });
+    }
+  });
+}
+
+
+// File: src\components\HoverPreview.js
+// Hover-to-enlarge Complaint Thumbnail Popover Component
+// Provides instantaneous preview on hover without requiring clicks
+class HoverPreview {
+  constructor() {
+    this.element = document.createElement("div");
+    this.element.id = "hover-preview-popover";
+    this.element.className = "fixed z-50 pointer-events-none hidden transition-opacity duration-150 transform scale-95 opacity-0";
+    document.body.appendChild(this.element);
+  }
+
+  show(complaint, mouseEvent) {
+    if (!complaint) return;
+
+    this.element.innerHTML = `
+      <div class="w-80 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-xl shadow-2xl overflow-hidden text-slate-100 p-0 ring-1 ring-white/10">
+        <div class="relative h-48 bg-slate-950">
+          <img src="${complaint.image_url}" alt="${complaint.title}" class="w-full h-full object-cover" />
+          <div class="absolute top-2 left-2 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${complaint.scoreData?.badgeBg || 'bg-blue-500/20 text-blue-400 border border-blue-500/30'} backdrop-blur-md">
+            ${complaint.category} • Priority ${complaint.scoreData?.finalScore ?? complaint.category_severity}
+          </div>
+          <div class="absolute top-2 right-2 px-2 py-0.5 rounded text-[11px] font-mono bg-black/60 text-slate-300 backdrop-blur-sm">
+            ${complaint.id}
+          </div>
+        </div>
+        <div class="p-3.5 space-y-2">
+          <h4 class="font-semibold text-sm text-white line-clamp-1">${complaint.title}</h4>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs py-1.5 px-2 bg-slate-800/60 rounded-lg border border-slate-700/50">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-medium">Location</div>
+              <div class="font-mono font-semibold text-sky-400 text-[11px] truncate">${Number(complaint.lat).toFixed(4)}, ${Number(complaint.lng).toFixed(4)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-medium">Issue</div>
+              <div class="font-semibold text-amber-400 text-[11px] truncate">${complaint.category}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-medium">Days Open</div>
+              <div class="font-semibold text-rose-400 text-[11px]">${complaint.days_open} days</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-300 italic border-l-2 border-indigo-400 pl-2">
+            "${complaint.scoreData?.explanation || 'Awaiting municipal resource allocation.'}"
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.position(mouseEvent);
+    this.element.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      this.element.classList.remove("scale-95", "opacity-0");
+      this.element.classList.add("scale-100", "opacity-100");
+    });
+  }
+
+  position(e) {
+    const pad = 16;
+    let x = e.clientX + pad;
+    let y = e.clientY + pad;
+
+    const width = 320;
+    const height = 300;
+
+    if (x + width > window.innerWidth) {
+      x = e.clientX - width - pad;
+    }
+    if (y + height > window.innerHeight) {
+      y = window.innerHeight - height - pad;
+    }
+    if (y < pad) y = pad;
+
+    this.element.style.left = `${Math.max(pad, x)}px`;
+    this.element.style.top = `${Math.max(pad, y)}px`;
+  }
+
+  hide() {
+    this.element.classList.remove("scale-100", "opacity-100");
+    this.element.classList.add("scale-95", "opacity-0");
+    setTimeout(() => {
+      this.element.classList.add("hidden");
+    }, 150);
+  }
+}
+
+
+// File: src\components\Navbar.js
+// Top Navigation Header Component
+// Kopargaon Municipal Council
+function renderNavbar(appState, onNavigate, onToggleMonsoon, onReset) {
+  const isMonsoon = appState.isMonsoonMode;
+
+  return `
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          
+          <!-- Logo & Branding -->
+          <div class="flex items-center space-x-3 cursor-pointer" id="nav-brand-btn">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 via-indigo-600 to-amber-500 p-0.5 shadow-md flex items-center justify-center">
+              <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-bold text-sky-400 text-lg">
+                🏛️
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-base tracking-tight text-white">Kopargaon Municipal Council</span>
+                <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold bg-sky-500/20 text-sky-300 rounded-full border border-sky-500/30">
+                  कोपरगाव नगर परिषद
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 hidden md:block">Resource-Constrained Civic Decision Platform</p>
+            </div>
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="hidden lg:flex items-center space-x-1">
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'home' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="home">
+              🏠 Home
+            </button>
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="dashboard">
+              📊 Ward Dashboard
+            </button>
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'map' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="map">
+              🗺️ Sector Map
+            </button>
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'workers' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="workers">
+              👷 Workers & Audit
+            </button>
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'citizen' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="citizen">
+              🔍 Citizen Lookup
+            </button>
+            <button class="nav-item px-3 py-2 rounded-lg text-xs font-medium transition-all ${appState.currentView === 'tagging' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}" data-view="tagging">
+              📸 Ingest & QA Tool
+            </button>
+          </nav>
+
+          <!-- Right Action Controls (Monsoon Toggle & Reset) -->
+          <div class="flex items-center space-x-3">
+            
+            <!-- Monsoon Mode Toggle Switch -->
+            <button id="monsoon-toggle-btn" 
+              title="Toggle Monsoon Mode (boosts Godavari riverbank flood vulnerability & drainage weighting)"
+              class="flex items-center space-x-2 px-3 py-1.5 rounded-xl border transition-all text-xs font-medium ${isMonsoon ? 'bg-indigo-950/80 border-indigo-500 text-indigo-200 shadow-indigo-500/20 shadow-lg ring-2 ring-indigo-500/30' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+              <span class="${isMonsoon ? 'animate-bounce text-base' : 'text-slate-400'}">🌧️</span>
+              <span class="hidden sm:inline">Monsoon Mode</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${isMonsoon ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-slate-400'}">
+                ${isMonsoon ? 'ACTIVE' : 'OFF'}
+              </span>
+            </button>
+
+            <!-- Reset Demo State Button -->
+            <button id="reset-state-btn" title="Reset dataset to initial Kopargaon demo state"
+              class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors text-xs flex items-center space-x-1"
+              data-tooltip="Reset Demo">
+              <span class="text-sm">🔄</span>
+            </button>
+
+            <!-- Mobile Hamburger Menu Button -->
+            <div class="lg:hidden">
+              <button id="mobile-menu-btn" class="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden py-3 border-t border-slate-800 space-y-1">
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'home' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="home">🏠 Home</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'dashboard' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="dashboard">📊 Ward Officer Dashboard</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'map' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="map">🗺️ Sector Priority Map</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'workers' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="workers">👷 Worker Dispatch & Audit Log</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'citizen' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="citizen">🔍 Citizen Status Lookup</button>
+          <button class="nav-item w-full text-left px-3 py-2 rounded-md text-sm font-medium ${appState.currentView === 'tagging' ? 'bg-sky-600 text-white' : 'text-slate-300'}" data-view="tagging">📸 Demo Data Tagging & Ingest Tool</button>
+        </div>
+
+      </div>
+    </header>
+  `;
+}
+
+
+// File: src\components\LandingPage.js
+// Landing / Home Page Component
+// Kopargaon Municipal Council
+function renderLandingPage(appState, onNavigate) {
+  const isMonsoon = appState.isMonsoonMode;
+  const stats = appState.allocationResults?.summaryStats || {
+    totalComplaints: 12,
+    allocatedCount: 8,
+    deferredCount: 4,
+    resolvedCount: 0
+  };
+
+  return `
+    <div class="space-y-12 py-6">
+      
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-8 sm:p-12 shadow-2xl text-white">
+        <div class="absolute -right-20 -top-20 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl space-y-6">
+          <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
+            <span>🏛️ Kopargaon Municipal Council (कोपरगाव नगर परिषद)</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            <span>Civic Tech Demo</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            Resource-Constrained <span class="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 via-indigo-300 to-amber-300">Civic Decision Platform</span> for Kopargaon
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            Eliminating arbitrary political triage through mathematical priority scoring, capacity-aware repair crew dispatching, and complete audit transparency for every municipal decision.
+          </p>
+
+          <!-- 2 Main CTAs -->
+          <div class="flex flex-wrap gap-4 pt-2">
+            <button class="cta-dashboard-btn px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-lg shadow-sky-600/30 transition-all flex items-center space-x-2 text-sm sm:text-base">
+              <span>📊 Open Ward Officer Dashboard</span>
+              <span>→</span>
+            </button>
+
+            <button class="cta-citizen-btn px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold border border-slate-700 transition-all flex items-center space-x-2 text-sm sm:text-base">
+              <span>🔍 Check My Complaint Status</span>
+            </button>
+
+            <button class="cta-map-btn px-5 py-3.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/60 text-slate-300 hover:text-white font-semibold border border-slate-700/50 transition-all flex items-center space-x-2 text-sm">
+              <span>🗺️ Sector Priority Map</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Snapshot Metrics Card -->
+        <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-800/80 pt-8">
+          <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
+            <div class="text-xs text-slate-400 font-medium">Active Complaints</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-white mt-1">${stats.totalComplaints}</div>
+            <div class="text-[11px] text-sky-400 mt-0.5">Across 6 Kopargaon Wards</div>
+          </div>
+
+          <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
+            <div class="text-xs text-slate-400 font-medium">Allocated This Cycle</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">${stats.allocatedCount}</div>
+            <div class="text-[11px] text-emerald-500/80 mt-0.5">Within repair capacity</div>
+          </div>
+
+          <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
+            <div class="text-xs text-slate-400 font-medium">Deferred With Rationale</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">${stats.deferredCount}</div>
+            <div class="text-[11px] text-amber-400/80 mt-0.5">Capacity constraint logged</div>
+          </div>
+
+          <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
+            <div class="text-xs text-slate-400 font-medium">Monsoon Mode</div>
+            <div class="text-2xl sm:text-3xl font-extrabold ${isMonsoon ? 'text-indigo-400' : 'text-slate-500'} mt-1">
+              ${isMonsoon ? 'ACTIVE 🌧️' : 'OFF ☀️'}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Godavari flood risk weighting</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Feature 1: Multi-factor Priority -->
+        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-bold border border-rose-500/20">
+            ⚖️
+          </div>
+          <h3 class="text-lg font-bold text-white">Mathematical Triage Formula</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Combines Issue Severity (65%) with Sector Infrastructure Score (35%) and a daily Aging Bonus (+0.1/day up to +2.0). Ensures life-threatening pipeline and drainage hazards beat cosmetic fixes.
+          </p>
+          <div class="font-mono text-[11px] bg-slate-950 p-2.5 rounded-lg text-slate-400 border border-slate-800">
+            FinalScore = (Severity × 0.65) + (Sector × 0.35) + AgingBonus
+          </div>
+        </div>
+
+        <!-- Feature 2: Greedy Resource Allocation -->
+        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl font-bold border border-amber-500/20">
+            ⏳
+          </div>
+          <h3 class="text-lg font-bold text-white">Greedy Resource Allocation</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Allocates repair crews against hard departmental budget constraints (Road/Civil, Plumbing, Drainage, Electrical). Transparently explains why lower-ranked issues are deferred to the next cycle.
+          </p>
+          <div class="text-[11px] bg-slate-950 p-2.5 rounded-lg text-amber-300/90 border border-slate-800 italic">
+            "Road crew capacity exhausted (16/16 hrs) after 3 highway repairs."
+          </div>
+        </div>
+
+        <!-- Feature 3: Worker Suggestion & Audit Trail -->
+        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-xl font-bold border border-sky-500/20">
+            👷
+          </div>
+          <h3 class="text-lg font-bold text-white">Audited Worker Dispatch</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Auto-suggests the best available technician based on trade, workload, and home ward proximity. Any manual officer override requires a logged reason to prevent favoritism.
+          </p>
+          <div class="text-[11px] bg-slate-950 p-2.5 rounded-lg text-sky-300/90 border border-slate-800">
+            Suggested vs Assigned tracking with immutable audit trail.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kopargaon Specific Context Section -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Kopargaon Localized Context & Ward Profiles</h2>
+            <p class="text-xs text-slate-400 mt-1">Calibrated specifically for Kopargaon's topography, riverfront, and transit highways.</p>
+          </div>
+          <button class="cta-map-btn px-4 py-2 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 rounded-xl text-xs font-semibold transition-all">
+            Explore 6 Kopargaon Wards on Map →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-400">🌊 Godavari Ghat Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 font-mono">Score: 8.30</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Riverbanks, Bet Kopargaon bridge approach. Flood & drainage vulnerability bonus in Monsoon Mode.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400">🚛 NH-60 Highway Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Score: 7.58</span>
+            </div>
+            <p class="text-[11px] text-slate-400">High heavy vehicle freight corridor. High traffic volume elevates pothole accident risk scoring.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-400">🛍️ Station & Bazar Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 font-mono">Score: 8.55</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Dense commercial heart, railway station road, daily vegetable market with high pedestrian footfall.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400">🎓 Sanjivani Road Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Score: 7.65</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Educational campus, hospitals, student hostels, and dense residential clusters.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400">🏭 MIDC Industrial Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Score: 6.50</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Manufacturing units, sugar factory supply lines, heavy pipeline pressure requirements.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-yellow-400">🛕 Shirdi Road Ward</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-500/10 text-yellow-400 font-mono">Score: 5.35</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Southern gateway corridor leading toward Shirdi shrine, suburban housing developments.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+
+// File: src\components\WardDashboard.js
+// Ward Officer Dashboard Component (Main Screen)
+// Kopargaon Municipal Council
+function renderWardDashboard(appState, handlers) {
+  const {
+    complaints = [],
+    resourcePools = {},
+    deferredList = [],
+    filterCategory = "All",
+    filterSector = "All",
+    filterStatus = "All",
+    searchQuery = "",
+    expandedComplaintId = null
+  } = appState;
+
+  // Filter complaints
+  const filteredComplaints = complaints.filter(c => {
+    if (filterCategory !== "All" && c.category !== filterCategory) return false;
+    if (filterSector !== "All" && c.sector_id !== filterSector) return false;
+    if (filterStatus !== "All") {
+      if (filterStatus === "Allocated" && !(c.allocation_status === "Allocated" || c.status === "In Progress" || c.status === "Assigned")) return false;
+      if (filterStatus === "Deferred" && c.allocation_status !== "Deferred") return false;
+      if (filterStatus === "Resolved" && c.status !== "Resolved") return false;
+      if (filterStatus === "Pending" && c.status !== "Pending") return false;
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchId = c.id.toLowerCase().includes(q);
+      const matchTitle = c.title.toLowerCase().includes(q);
+      const matchLandmark = (c.address_landmark || "").toLowerCase().includes(q);
+      const matchCitizen = (c.citizen_name || "").toLowerCase().includes(q);
+      if (!matchId && !matchTitle && !matchLandmark && !matchCitizen) return false;
+    }
+    return true;
+  });
+
+  return `
+    <div class="space-y-8 py-4">
+      
+      <!-- Top Title & Cycle Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Ward Officer Priority Dashboard</h1>
+            <span class="px-2.5 py-1 text-xs font-semibold bg-sky-500/20 text-sky-300 rounded-lg border border-sky-500/30">
+              Cycle Q3 Active
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Data-driven triage queue scored via Category Severity (65%) + Sector Score (35%) + Aging Bonus.
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button id="dispatch-shortcut-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-1.5">
+            <span>👷 Auto-Dispatch Top Job</span>
+          </button>
+          <button id="tag-new-complaint-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold rounded-xl transition-all flex items-center space-x-1.5">
+            <span>📸 Ingest New Photo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Department Resource Capacity Pools -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Department Resource Capacity Pools (This Cycle)</h2>
+          <span class="text-xs text-slate-400">Greedy budget constraints</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${Object.keys(resourcePools).map(deptKey => {
+            const pool = resourcePools[deptKey];
+            const used = pool.capacity_used || 0;
+            const total = pool.capacity_per_cycle || 16;
+            const percent = Math.min(100, Math.round((used / total) * 100));
+            const isFull = used >= total;
+            const remaining = Math.max(0, total - used);
+
+            return `
+              <div class="bg-slate-900/80 border ${isFull ? 'border-amber-500/40 ring-1 ring-amber-500/20' : 'border-slate-800'} rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white truncate max-w-[170px]">${pool.department}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${isFull ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}">
+                    ${isFull ? 'FULL' : `${remaining} ${pool.unit_label} left`}
+                  </span>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1.5">
+                    <span class="text-slate-400">${used} / ${total} ${pool.unit_label}</span>
+                    <span class="font-bold ${isFull ? 'text-amber-400' : 'text-sky-400'}">${percent}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500 ${isFull ? 'bg-amber-500' : 'bg-gradient-to-r from-sky-500 to-indigo-500'}" style="width: ${percent}%"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                  <span>Allocated: <b class="text-emerald-400">${pool.jobs_allocated || 0}</b></span>
+                  <span>Deferred: <b class="text-amber-400">${pool.jobs_deferred || 0}</b></span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Filter Controls & Search -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          
+          <!-- Search Bar -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Search Complaints</label>
+            <div class="relative">
+              <input type="text" id="filter-search-input" value="${searchQuery}" placeholder="Search ID, title, landmark..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all">
+              ${searchQuery ? `<button id="clear-search-btn" class="absolute right-2.5 top-2 text-slate-500 hover:text-white text-xs">✕</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Category Filter -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Category</label>
+            <select id="filter-category-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+              <option value="All" ${filterCategory === 'All' ? 'selected' : ''}>All Categories</option>
+              <option value="Water Pipeline" ${filterCategory === 'Water Pipeline' ? 'selected' : ''}>💧 Water Pipeline (8-10)</option>
+              <option value="Drainage" ${filterCategory === 'Drainage' ? 'selected' : ''}>🌊 Drainage & Nullahs (7-9)</option>
+              <option value="Potholes" ${filterCategory === 'Potholes' ? 'selected' : ''}>🚧 Potholes & Roads (5-7)</option>
+              <option value="Streetlights" ${filterCategory === 'Streetlights' ? 'selected' : ''}>💡 Streetlights (4-6)</option>
+            </select>
+          </div>
+
+          <!-- Sector Filter -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Kopargaon Sector</label>
+            <select id="filter-sector-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+              <option value="All" ${filterSector === 'All' ? 'selected' : ''}>All 6 Kopargaon Wards</option>
+              ${SECTORS.map(s => `
+                <option value="${s.id}" ${filterSector === s.id ? 'selected' : ''}>${s.name}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <!-- Status Filter -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Status</label>
+            <select id="filter-status-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+              <option value="All" ${filterStatus === 'All' ? 'selected' : ''}>All Statuses</option>
+              <option value="Allocated" ${filterStatus === 'Allocated' ? 'selected' : ''}>✅ Allocated / Active</option>
+              <option value="Deferred" ${filterStatus === 'Deferred' ? 'selected' : ''}>⏳ Deferred (Cap Exceeded)</option>
+              <option value="Resolved" ${filterStatus === 'Resolved' ? 'selected' : ''}>🎉 Resolved</option>
+              <option value="Pending" ${filterStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+          <span>Showing <b class="text-white">${filteredComplaints.length}</b> of <b class="text-white">${complaints.length}</b> civic complaints</span>
+          <span class="text-[11px] text-slate-500">Hover photo for instant preview • Click row to expand scoring</span>
+        </div>
+      </div>
+
+      <!-- Ranked Queue Table -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                <th class="py-3.5 px-4 w-16 text-center">Rank</th>
+                <th class="py-3.5 px-4 w-20">Photo</th>
+                <th class="py-3.5 px-4">Complaint / Category</th>
+                <th class="py-3.5 px-4">Kopargaon Sector</th>
+                <th class="py-3.5 px-4 text-center">Priority Score</th>
+                <th class="py-3.5 px-4 text-center">Aging</th>
+                <th class="py-3.5 px-4 text-center">Allocation Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-xs">
+              ${filteredComplaints.length === 0 ? `
+                <tr>
+                  <td colspan="8" class="text-center py-12 text-slate-400 text-sm">
+                    No complaints match the selected filter criteria.
+                  </td>
+                </tr>
+              ` : filteredComplaints.map((complaint, idx) => {
+                const isExpanded = expandedComplaintId === complaint.id;
+                const sector = getSectorById(complaint.sector_id);
+                const scoreData = complaint.scoreData || {};
+                const isDeferred = complaint.allocation_status === "Deferred";
+                const isResolved = complaint.status === "Resolved";
+
+                return `
+                  <!-- Main Row -->
+                  <tr class="complaint-row hover:bg-slate-800/50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-800/60' : ''}" data-id="${complaint.id}">
+                    
+                    <!-- Rank -->
+                    <td class="py-3 px-4 text-center font-bold font-mono text-sm ${idx < 3 ? 'text-amber-400' : 'text-slate-400'}">
+                      #${idx + 1}
+                    </td>
+
+                    <!-- Thumbnail with Hover Zoom -->
+                    <td class="py-3 px-4">
+                      <div class="complaint-thumb-container w-14 h-14 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 relative cursor-zoom-in" data-id="${complaint.id}">
+                        <img src="${complaint.image_url}" alt="${complaint.title}" class="w-full h-full object-cover transition-transform hover:scale-110" />
+                      </div>
+                    </td>
+
+                    <!-- Complaint Title & Category Badge -->
+                    <td class="py-3 px-4">
+                      <div class="space-y-1">
+                        <div class="flex items-center space-x-2">
+                          <span class="font-bold text-white text-sm hover:text-sky-400 transition-colors">${complaint.title}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${getCategoryBadgeClass(complaint.category)}">
+                            ${getCategoryIcon(complaint.category)} ${complaint.category}
+                          </span>
+                          <span class="text-[11px] text-slate-400 font-mono">${complaint.id}</span>
+                          ${scoreData.isMonsoonBoosted ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">🌧️ Monsoon</span>` : ''}
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Sector -->
+                    <td class="py-3 px-4">
+                      <div class="space-y-0.5">
+                        <div class="font-semibold text-slate-200">${sector.name}</div>
+                        <div class="text-[11px] text-slate-400 truncate max-w-[200px]">${complaint.address_landmark || 'Kopargaon'}</div>
+                      </div>
+                    </td>
+
+                    <!-- Priority Score -->
+                    <td class="py-3 px-4 text-center">
+                      <div class="inline-flex flex-col items-center">
+                        <span class="px-2.5 py-1 rounded-lg font-bold text-sm border font-mono ${scoreData.badgeBg || 'bg-slate-800 text-white'}">
+                          ${scoreData.finalScore ?? complaint.category_severity}
+                        </span>
+                        <span class="text-[10px] text-slate-400 mt-0.5">${scoreData.tier || 'Priority'}</span>
+                      </div>
+                    </td>
+
+                    <!-- Aging -->
+                    <td class="py-3 px-4 text-center">
+                      <div class="font-medium text-slate-300">${complaint.days_open} days</div>
+                      <div class="text-[10px] text-emerald-400">+${scoreData.agingBonus ?? 0} pts</div>
+                    </td>
+
+                    <!-- Status -->
+                    <td class="py-3 px-4 text-center">
+                      ${isResolved ? `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                          ✓ Resolved
+                        </span>
+                      ` : isDeferred ? `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30" title="${complaint.deferred_reason || ''}">
+                          ⏳ Deferred
+                        </span>
+                      ` : complaint.assigned_worker_id ? `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30">
+                          👷 Assigned
+                        </span>
+                      ` : `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">
+                          ⚡ Allocated
+                        </span>
+                      `}
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="py-3 px-4 text-right">
+                      <div class="flex items-center justify-end space-x-2">
+                        <button class="expand-row-btn p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors" data-id="${complaint.id}" title="Toggle Score Breakdown">
+                          <span class="text-sm">${isExpanded ? '▲' : '▼'}</span>
+                        </button>
+                        <button class="quick-assign-btn px-2.5 py-1 bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 rounded-lg text-xs font-medium transition-all" data-id="${complaint.id}">
+                          Assign
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Expandable Breakdown Drawer -->
+                  ${isExpanded ? `
+                    <tr class="bg-slate-950/90 border-b border-slate-800">
+                      <td colspan="8" class="p-6">
+                        <div class="space-y-4 max-w-4xl mx-auto">
+                          
+                          <!-- Title & Plain Language Explanation Sentence -->
+                          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">🤖 Generated Mathematical Explanation</span>
+                              <span class="text-[11px] text-slate-400">Decision Rationale</span>
+                            </div>
+                            <p class="text-sm text-slate-200 font-medium leading-relaxed">
+                              "${scoreData.explanation || 'Calculated based on municipal triage formula.'}"
+                            </p>
+                          </div>
+
+                          <!-- Formula Breakdown Equation -->
+                          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-center">
+                            
+                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                              <div class="text-[10px] uppercase font-bold text-slate-400">Category Severity (65%)</div>
+                              <div class="text-lg font-bold text-white mt-1">${scoreData.categorySeverity} / 10</div>
+                              <div class="text-xs text-sky-400 font-mono">+${scoreData.severityContribution} pts</div>
+                            </div>
+
+                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                              <div class="text-[10px] uppercase font-bold text-slate-400">Sector Score (35%)</div>
+                              <div class="text-lg font-bold text-white mt-1">${scoreData.sectorScore} / 10</div>
+                              <div class="text-xs text-sky-400 font-mono">+${scoreData.sectorContribution} pts</div>
+                            </div>
+
+                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                              <div class="text-[10px] uppercase font-bold text-slate-400">Aging Bonus (+0.1/day)</div>
+                              <div class="text-lg font-bold text-white mt-1">${complaint.days_open} Days</div>
+                              <div class="text-xs text-emerald-400 font-mono">+${scoreData.agingBonus} pts</div>
+                            </div>
+
+                            <div class="bg-slate-900/80 p-3 rounded-xl border border-indigo-500/40">
+                              <div class="text-[10px] uppercase font-bold text-indigo-400">Final Priority Score</div>
+                              <div class="text-xl font-extrabold text-white mt-1">${scoreData.finalScore}</div>
+                              <div class="text-xs font-semibold ${scoreData.tierColor === 'red' ? 'text-rose-400' : 'text-amber-400'}">${scoreData.tier} Priority</div>
+                            </div>
+
+                          </div>
+
+                          <!-- Allocation & Worker Controls -->
+                          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <div class="text-xs text-slate-400">
+                              ${isDeferred ? `
+                                <span class="text-amber-400 font-semibold">⚠️ Deferral Reason:</span> ${complaint.deferred_reason}
+                              ` : `
+                                <span class="text-emerald-400 font-semibold">✓ Allocation Status:</span> ${complaint.allocation_reason || 'Resource slot secured.'}
+                              `}
+                            </div>
+
+                            <div class="flex items-center space-x-2">
+                              <button class="mark-resolved-btn px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 rounded-lg text-xs font-semibold transition-all" data-id="${complaint.id}">
+                                ${isResolved ? 'Mark Pending' : 'Mark Resolved ✓'}
+                              </button>
+                              <button class="quick-assign-btn px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold shadow-md transition-all" data-id="${complaint.id}">
+                                Dispatch Repair Crew →
+                              </button>
+                            </div>
+                          </div>
+
+                        </div>
+                      </td>
+                    </tr>
+                  ` : ''}
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Deferred Complaints This Cycle Panel -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">⏳</span>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">Deferred This Cycle (Resource Capacity Limits)</h3>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30">
+            ${deferredList.length} deferred
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-400">
+          Complaints that lost out on resource slots this cycle due to hard department budget ceilings, accompanied by auto-generated transparent justification.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${deferredList.length === 0 ? `
+            <div class="col-span-2 text-center py-6 text-slate-500 text-xs italic">
+              All active complaints accommodated within current cycle crew capacities!
+            </div>
+          ` : deferredList.map(item => `
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-xs truncate max-w-[240px]">${item.title}</span>
+                <span class="text-[10px] font-mono text-amber-400 font-bold">Score: ${item.scoreData?.finalScore}</span>
+              </div>
+              <div class="text-[11px] text-amber-200/90 italic bg-amber-950/30 p-2 rounded-lg border border-amber-500/20">
+                "${item.deferred_reason}"
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                <span>Sector: <b>${getSectorById(item.sector_id).name}</b></span>
+                <span>Open: <b>${item.days_open} days</b></span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+function getCategoryIcon(cat) {
+  if (cat === "Water Pipeline") return "💧";
+  if (cat === "Drainage") return "🌊";
+  if (cat === "Potholes") return "🚧";
+  return "💡";
+}
+
+function getCategoryBadgeClass(cat) {
+  if (cat === "Water Pipeline") return "bg-blue-500/10 text-blue-400 border border-blue-500/30";
+  if (cat === "Drainage") return "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+  if (cat === "Potholes") return "bg-amber-500/10 text-amber-400 border border-amber-500/30";
+  return "bg-yellow-500/10 text-yellow-400 border border-yellow-500/30";
+}
+
+
+// File: src\components\SectorMap.js
+// Sector Priority Map Component
+// Kopargaon Municipal Council (~19.885°N, 74.477°E)
+function renderSectorMap(appState) {
+  const isMonsoon = appState.isMonsoonMode;
+
+  return `
+    <div class="space-y-6 py-4">
+      
+      <!-- Map Header & Controls -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Kopargaon Sector Priority Map</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Hybrid GIS view with multi-factor ward vulnerability polygons and live geotagged complaint pins.
+          </p>
+        </div>
+
+        <!-- Legend / Color Tiers -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold flex items-center space-x-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span>Critical (≥8.0)</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold flex items-center space-x-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span>High (6.0–7.9)</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 font-semibold flex items-center space-x-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+            <span>Medium (4.0–5.9)</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold flex items-center space-x-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Low (&lt;4.0)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Map Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Interactive Map Container (2 Cols) -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="relative bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl h-[580px] z-10" id="map-wrapper">
+            <div id="leaflet-map-container" class="w-full h-full"></div>
+
+            <!-- Floating Map Layer Controls -->
+            <div class="absolute top-4 right-4 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-xl p-1.5 shadow-xl flex items-center space-x-1 text-xs">
+              <button id="map-layer-sat" class="px-2.5 py-1 rounded-lg font-medium transition-all bg-sky-600 text-white shadow">
+                🛰️ Satellite
+              </button>
+              <button id="map-layer-street" class="px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition-all">
+                🗺️ Street
+              </button>
+              <button id="map-recenter-btn" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white" title="Recenter on Kopargaon">
+                🎯
+              </button>
+            </div>
+
+            <!-- Floating Monsoon Alert (if active) -->
+            ${isMonsoon ? `
+              <div class="absolute bottom-4 left-4 z-20 bg-indigo-950/90 backdrop-blur-md border border-indigo-500/50 rounded-xl px-3.5 py-2 text-xs text-indigo-200 shadow-xl flex items-center space-x-2">
+                <span class="text-base animate-bounce">🌧️</span>
+                <div>
+                  <div class="font-bold text-white text-[11px]">Monsoon Mode Active</div>
+                  <div class="text-[10px] text-indigo-300">Godavari Riverbank flood vulnerability boosted to 10.0</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="text-xs text-slate-400 flex items-center justify-between px-2">
+            <span>Center: <b>19.885°N, 74.477°E (Kopargaon, Ahmednagar)</b></span>
+            <span>Click any polygon or marker for in-depth ward intelligence</span>
+          </div>
+        </div>
+
+        <!-- Selected Sector / Complaint Detail Sidebar (1 Col) -->
+        <div class="space-y-4" id="map-sidebar-container">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4" id="sector-detail-card">
+            
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[10px] font-bold text-sky-400 uppercase tracking-wider">Kopargaon Ward Profile</span>
+                <h3 class="text-lg font-bold text-white" id="sector-card-name">Select a Ward on Map</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300" id="sector-card-score">
+                Score --
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed" id="sector-card-desc">
+              Click any colored polygon boundary on the map to inspect its multi-factor vulnerability score, infrastructure density, and active civic defect queue.
+            </p>
+
+            <!-- Breakdown Grid -->
+            <div class="space-y-2.5 pt-1" id="sector-score-breakdown">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sector Priority Breakdown</div>
+              
+              <div class="space-y-2 text-xs">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Population Density (30%)</span>
+                    <span class="font-mono text-slate-200" id="stat-pop">-- / 10</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="bar-pop" class="h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Critical Infrastructure (30%)</span>
+                    <span class="font-mono text-slate-200" id="stat-infra">-- / 10</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="bar-infra" class="h-full bg-indigo-500 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Vulnerability History (25%)</span>
+                    <span class="font-mono text-slate-200" id="stat-vuln">-- / 10</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="bar-vuln" class="h-full bg-rose-500 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Transit Connectivity (15%)</span>
+                    <span class="font-mono text-slate-200" id="stat-conn">-- / 10</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="bar-conn" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Complaints in Selected Ward -->
+            <div class="border-t border-slate-800 pt-3 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-medium">Active Complaints in Sector:</span>
+                <span class="font-bold text-white px-2 py-0.5 rounded bg-slate-800" id="sector-card-count">0</span>
+              </div>
+              <div id="sector-complaints-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  `;
+}
+
+/**
+ * Initializes and manages Leaflet Map with Kopargaon Polygons and Pins
+ */
+function initSectorMap(appState, onSelectComplaint) {
+  const container = document.getElementById("leaflet-map-container");
+  if (!container) return;
+
+  // Cleanup old map instance if exists
+  if (window._leafletMap) {
+    window._leafletMap.remove();
+    window._leafletMap = null;
+  }
+
+  const isMonsoon = appState.isMonsoonMode;
+
+  // 1. Initialize Leaflet Map centered on Kopargaon
+  const kopargaonCenter = [19.8885, 74.4770];
+  const map = L.map("leaflet-map-container", {
+    center: kopargaonCenter,
+    zoom: 14,
+    zoomControl: true
+  });
+
+  window._leafletMap = map;
+
+  // 2. Base Tile Layers (Satellite Hybrid & Street)
+  const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Esri, Maxar, Earthstar Geographics',
+    maxZoom: 18
+  });
+
+  const labelOverlay = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18
+  });
+
+  const streetTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://carto.com/">CartoDB</a>',
+    maxZoom: 19
+  });
+
+  // Default to Satellite Hybrid
+  satelliteTiles.addTo(map);
+  labelOverlay.addTo(map);
+
+  // Layer Switchers
+  const satBtn = document.getElementById("map-layer-sat");
+  const streetBtn = document.getElementById("map-layer-street");
+  const recenterBtn = document.getElementById("map-recenter-btn");
+
+  if (satBtn && streetBtn) {
+    satBtn.onclick = () => {
+      map.removeLayer(streetTiles);
+      satelliteTiles.addTo(map);
+      labelOverlay.addTo(map);
+      satBtn.className = "px-2.5 py-1 rounded-lg font-medium transition-all bg-sky-600 text-white shadow";
+      streetBtn.className = "px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition-all";
+    };
+
+    streetBtn.onclick = () => {
+      map.removeLayer(satelliteTiles);
+      map.removeLayer(labelOverlay);
+      streetTiles.addTo(map);
+      streetBtn.className = "px-2.5 py-1 rounded-lg font-medium transition-all bg-sky-600 text-white shadow";
+      satBtn.className = "px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition-all";
+    };
+  }
+
+  if (recenterBtn) {
+    recenterBtn.onclick = () => {
+      map.setView(kopargaonCenter, 14);
+    };
+  }
+
+  // 3. Draw Sector Polygons
+  const polygonLayers = {};
+  SECTORS.forEach(sector => {
+    const score = calculateSectorScore(sector, isMonsoon);
+    
+    // Color mapping by score:
+    // Red (≥8), Orange (6–8), Yellow (4–6), Green (<4)
+    let fillColor = "#10B981"; // Green
+    if (score >= 8.0) fillColor = "#EF4444"; // Red
+    else if (score >= 6.0) fillColor = "#F97316"; // Orange
+    else if (score >= 4.0) fillColor = "#EAB308"; // Yellow
+
+    const poly = L.polygon(sector.polygon, {
+      color: fillColor,
+      weight: 2,
+      opacity: 0.9,
+      fillColor: fillColor,
+      fillOpacity: 0.35
+    }).addTo(map);
+
+    poly.bindTooltip(`<b>${sector.name}</b><br>Score: ${score}`, {
+      sticky: true,
+      className: "custom-leaflet-tooltip"
+    });
+
+    poly.on("click", () => {
+      updateSectorCard(sector, score, appState);
+      map.fitBounds(poly.getBounds(), { padding: [40, 40] });
+    });
+
+    polygonLayers[sector.id] = poly;
+  });
+
+  // 4. Plot Complaint Pins
+  const complaintMarkers = [];
+  appState.complaints.forEach(c => {
+    if (!c.lat || !c.lng) return;
+
+    const iconColor = getCategoryHexColor(c.category);
+    const customIcon = L.divIcon({
+      className: "custom-map-pin",
+      html: `
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-xl ring-2 ring-white transform hover:scale-125 transition-transform cursor-pointer" style="background-color: ${iconColor};">
+          <span class="text-sm">${getCategoryIcon(c.category)}</span>
+        </div>
+      `,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    const marker = L.marker([c.lat, c.lng], { icon: customIcon }).addTo(map);
+
+    const popupHtml = `
+      <div class="w-64 text-slate-900 p-1 space-y-2">
+        <div class="relative h-28 rounded-lg overflow-hidden bg-slate-950">
+          <img src="${c.image_url}" class="w-full h-full object-cover" />
+          <div class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-bold text-white bg-black/70">
+            ${c.category} • Score ${c.scoreData?.finalScore ?? c.category_severity}
+          </div>
+        </div>
+        <div class="space-y-1">
+          <h4 class="font-bold text-xs line-clamp-1">${c.title}</h4>
+          <p class="text-[11px] text-slate-600 line-clamp-2">${c.address_landmark || ''}</p>
+          <div class="text-[10px] text-slate-500 font-mono">ID: ${c.id} • ${c.days_open} days open</div>
+        </div>
+      </div>
+    `;
+
+    marker.bindPopup(popupHtml);
+    complaintMarkers.push(marker);
+  });
+
+  // Select first sector by default in sidebar
+  const defaultSector = SECTORS[0];
+  const defaultScore = calculateSectorScore(defaultSector, isMonsoon);
+  updateSectorCard(defaultSector, defaultScore, appState);
+}
+
+function updateSectorCard(sector, score, appState) {
+  const cardName = document.getElementById("sector-card-name");
+  const cardScore = document.getElementById("sector-card-score");
+  const cardDesc = document.getElementById("sector-card-desc");
+  const statPop = document.getElementById("stat-pop");
+  const statInfra = document.getElementById("stat-infra");
+  const statVuln = document.getElementById("stat-vuln");
+  const statConn = document.getElementById("stat-conn");
+  const barPop = document.getElementById("bar-pop");
+  const barInfra = document.getElementById("bar-infra");
+  const barVuln = document.getElementById("bar-vuln");
+  const barConn = document.getElementById("bar-conn");
+  const countEl = document.getElementById("sector-card-count");
+  const listEl = document.getElementById("sector-complaints-list");
+
+  if (!cardName) return;
+
+  cardName.innerHTML = `${sector.name} <div class="text-xs font-normal text-slate-400">${sector.marathiName}</div>`;
+  cardScore.innerHTML = `Score: ${score}`;
+  cardScore.className = `px-2.5 py-1 rounded-xl text-xs font-mono font-bold ${score >= 8 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : score >= 6 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/40'}`;
+  
+  cardDesc.textContent = sector.description + (sector.floodProne && appState.isMonsoonMode ? " ⚠️ Active Monsoon flood vulnerability applied." : "");
+
+  statPop.textContent = `${sector.population_score} / 10`;
+  statInfra.textContent = `${sector.infra_score} / 10`;
+  statVuln.textContent = `${appState.isMonsoonMode && sector.floodProne ? '10.0' : sector.vulnerability_score} / 10`;
+  statConn.textContent = `${sector.connectivity_score} / 10`;
+
+  barPop.style.width = `${(sector.population_score / 10) * 100}%`;
+  barInfra.style.width = `${(sector.infra_score / 10) * 100}%`;
+  barVuln.style.width = `${((appState.isMonsoonMode && sector.floodProne ? 10 : sector.vulnerability_score) / 10) * 100}%`;
+  barConn.style.width = `${(sector.connectivity_score / 10) * 100}%`;
+
+  const sectorComplaints = appState.complaints.filter(c => c.sector_id === sector.id);
+  countEl.textContent = `${sectorComplaints.length} active`;
+
+  if (listEl) {
+    if (sectorComplaints.length === 0) {
+      listEl.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No active complaints reported in this sector.</div>`;
+    } else {
+      listEl.innerHTML = sectorComplaints.map(c => `
+        <div class="p-2 bg-slate-950/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs hover:border-slate-700 transition-colors">
+          <div class="flex items-center space-x-2 truncate pr-2">
+            <span>${getCategoryIcon(c.category)}</span>
+            <span class="text-white font-medium truncate">${c.title}</span>
+          </div>
+          <span class="font-mono text-[10px] font-bold text-sky-400">#${c.scoreData?.finalScore}</span>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+function getCategoryIcon(cat) {
+  if (cat === "Water Pipeline") return "💧";
+  if (cat === "Drainage") return "🌊";
+  if (cat === "Potholes") return "🚧";
+  return "💡";
+}
+
+function getCategoryHexColor(cat) {
+  if (cat === "Water Pipeline") return "#3B82F6";
+  if (cat === "Drainage") return "#10B981";
+  if (cat === "Potholes") return "#F97316";
+  return "#EAB308";
+}
+
+
+// File: src\components\WorkerPanel.js
+// Worker Assignment & Audit Trail Panel Component
+// Kopargaon Municipal Council
+function renderWorkerPanel(appState) {
+  const { workers = [], complaints = [], assignmentLogs = [] } = appState;
+
+  // Find top unresolved complaint that has an allocated resource slot and is not yet assigned
+  const unassignedAllocated = complaints.filter(c => 
+    (c.allocation_status === "Allocated" || c.status === "Allocated" || c.status === "Pending") && 
+    !c.assigned_worker_id &&
+    c.status !== "Resolved" &&
+    c.allocation_status !== "Deferred"
+  );
+
+  const topComplaint = unassignedAllocated.length > 0 ? unassignedAllocated[0] : complaints.find(c => c.status !== "Resolved" && !c.assigned_worker_id);
+
+  let suggestionData = null;
+  if (topComplaint) {
+    suggestionData = suggestWorkerForComplaint(topComplaint, workers);
+  }
+
+  return `
+    <div class="space-y-8 py-4">
+      
+      <!-- Panel Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Worker Dispatch & Accountable Audit Trail</h1>
+            <span class="px-2.5 py-1 text-xs font-semibold bg-indigo-500/20 text-indigo-300 rounded-lg border border-indigo-500/30">
+              Anti-Favoritism USP
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Algorithmic worker suggestions based on department, workload, and home ward proximity, with mandatory logged override justifications.
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-3 text-xs">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+            Available: <b class="text-emerald-400">${workers.filter(w => w.status === 'Free').length}</b>
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+            Busy: <b class="text-amber-400">${workers.filter(w => w.status === 'Busy').length}</b>
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+            Leave: <b class="text-slate-500">${workers.filter(w => w.status === 'Leave').length}</b>
+          </span>
+        </div>
+      </div>
+
+      <!-- Top Dispatch Recommendation Card -->
+      ${topComplaint && suggestionData && suggestionData.suggestedWorker ? `
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border-2 border-indigo-500/40 rounded-3xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-bold mb-2">
+                <span>⚡ Next Priority Job In Line</span>
+                <span>•</span>
+                <span class="font-mono">${topComplaint.id}</span>
+              </div>
+              <h2 class="text-xl font-bold text-white">${topComplaint.title}</h2>
+              <div class="flex items-center space-x-3 text-xs text-slate-300 mt-1">
+                <span>Category: <b>${topComplaint.category}</b></span>
+                <span>•</span>
+                <span>Ward: <b>${getSectorById(topComplaint.sector_id).name}</b></span>
+                <span>•</span>
+                <span>Score: <b class="text-rose-400 font-mono">${topComplaint.scoreData?.finalScore}</b></span>
+              </div>
+            </div>
+
+            <!-- Auto-Suggestion Pill -->
+            <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 md:max-w-md space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">🤖 Algorithmic Suggestion</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  Best Fit Score: ${suggestionData.score}
+                </span>
+              </div>
+              <p class="text-xs text-slate-200 font-medium leading-relaxed">
+                "${suggestionData.reason}"
+              </p>
+            </div>
+          </div>
+
+          <!-- Suggested Worker Profile & Action Buttons -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+              <img src="${suggestionData.suggestedWorker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-white text-sm">${suggestionData.suggestedWorker.name}</span>
+                  <span class="text-xs text-slate-400">(${suggestionData.suggestedWorker.marathiName})</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">
+                  ${suggestionData.suggestedWorker.department} • Home: ${getSectorById(suggestionData.suggestedWorker.home_sector_id).name}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+              <button id="accept-suggestion-btn" 
+                data-complaint-id="${topComplaint.id}" 
+                data-worker-id="${suggestionData.suggestedWorker.id}"
+                data-suggested-id="${suggestionData.suggestedWorker.id}"
+                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all flex items-center space-x-1.5">
+                <span>✓ Accept Algorithmic Suggestion</span>
+              </button>
+
+              <button id="open-override-modal-btn" 
+                data-complaint-id="${topComplaint.id}"
+                data-suggested-id="${suggestionData.suggestedWorker.id}"
+                class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 border border-amber-500/40 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5">
+                <span>⚠️ Manual Override (Requires Log)</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      ` : `
+        <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 text-center space-y-2">
+          <div class="text-3xl">🎉</div>
+          <h3 class="text-base font-bold text-white">All High Priority Complaints Dispatched!</h3>
+          <p class="text-xs text-slate-400">All allocated maintenance slots have been assigned to technicians for this cycle.</p>
+        </div>
+      `}
+
+      <!-- Municipal Worker Roster Grid -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Municipal Repair Crew Roster (Kopargaon)</h2>
+          <span class="text-xs text-slate-500">${workers.length} registered technicians</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          ${workers.map(w => {
+            const isFree = w.status === "Free";
+            const isBusy = w.status === "Busy";
+            const homeSector = getSectorById(w.home_sector_id);
+
+            return `
+              <div class="bg-slate-900/80 border ${isFree ? 'border-slate-800 hover:border-slate-700' : 'border-slate-800/60 opacity-90'} rounded-2xl p-4 space-y-3 transition-all">
+                <div class="flex items-start justify-between">
+                  <div class="flex items-center space-x-3">
+                    <img src="${w.avatar}" alt="${w.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-700" />
+                    <div>
+                      <div class="font-bold text-white text-xs leading-tight">${w.name}</div>
+                      <div class="text-[11px] text-slate-400">${w.marathiName}</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isFree ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : isBusy ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'bg-slate-800 text-slate-500'}">
+                    ${w.status}
+                  </span>
+                </div>
+
+                <div class="text-xs space-y-1 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Trade / Dept:</span>
+                    <span class="font-medium text-sky-400">${w.department}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Active Jobs:</span>
+                    <span class="font-medium ${w.active_job_count === 0 ? 'text-emerald-400' : 'text-amber-400'} font-mono">${w.active_job_count}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Home Ward:</span>
+                    <span class="font-medium text-slate-200 truncate max-w-[120px]">${homeSector.name}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                  <span class="truncate max-w-[140px] text-[10px]">${w.vehicle}</span>
+                  <span class="font-mono text-[10px] text-slate-500">${w.phone}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Assignment Log & Override Audit Trail -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-base">📜</span>
+              <h2 class="text-base font-bold text-white">Immutable Assignment & Override Audit Trail</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Tracks suggested vs actual dispatch decisions with logged reasons (Anti-Corruption / Transparency log).
+            </p>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 bg-slate-950 text-slate-300 rounded-xl border border-slate-800">
+            ${assignmentLogs.length} logged events
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950/80 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                <th class="py-3 px-3">Timestamp</th>
+                <th class="py-3 px-3">Complaint</th>
+                <th class="py-3 px-3">Suggested Worker</th>
+                <th class="py-3 px-3">Actual Assigned</th>
+                <th class="py-3 px-3">Decision Mode</th>
+                <th class="py-3 px-3">Override Reason / Justification</th>
+                <th class="py-3 px-3">Officer</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${assignmentLogs.length === 0 ? `
+                <tr>
+                  <td colspan="7" class="text-center py-8 text-slate-500 italic">
+                    No dispatch actions recorded yet this cycle. Assign a technician above to generate the first audit log.
+                  </td>
+                </tr>
+              ` : assignmentLogs.map(log => {
+                const isOverride = log.type === "OVERRIDE";
+                return `
+                  <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3 px-3 text-slate-400 font-mono text-[11px] whitespace-nowrap">${log.timestamp}</td>
+                    <td class="py-3 px-3">
+                      <div class="font-bold text-white">${log.complaintTitle}</div>
+                      <div class="text-[10px] text-slate-400 font-mono">${log.complaintId}</div>
+                    </td>
+                    <td class="py-3 px-3 font-medium text-slate-300">${log.suggestedWorkerName}</td>
+                    <td class="py-3 px-3 font-bold ${isOverride ? 'text-amber-400' : 'text-emerald-400'}">${log.assignedWorkerName}</td>
+                    <td class="py-3 px-3">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isOverride ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'}">
+                        ${isOverride ? '⚠️ OVERRIDDEN' : '✓ AUTO-ACCEPTED'}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-slate-300 italic max-w-xs">
+                      "${log.reason}"
+                    </td>
+                    <td class="py-3 px-3 font-mono text-slate-400 text-[11px]">${log.officerId || 'Ward Officer #1'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Override Modal (Hidden by default, triggered via JS) -->
+      <div id="override-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center space-x-2">
+              <span class="text-xl">⚠️</span>
+              <h3 class="text-base font-bold text-white">Manual Worker Override</h3>
+            </div>
+            <button id="close-override-modal-btn" class="text-slate-400 hover:text-white text-lg">✕</button>
+          </div>
+
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Overriding the algorithm's recommendation requires a mandatory justification reason to prevent municipal bias and maintain the public audit log.
+          </p>
+
+          <form id="override-form" class="space-y-4 text-xs">
+            <input type="hidden" id="override-complaint-id" />
+            <input type="hidden" id="override-suggested-id" />
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Select Alternate Worker</label>
+              <select id="override-worker-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-500">
+                ${workers.map(w => `
+                  <option value="${w.id}">
+                    ${w.name} (${w.department} - ${w.status}, ${w.active_job_count} active jobs)
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">Ward Officer Name / Badge ID</label>
+              <input type="text" id="override-officer-id" value="S. Deshmukh (Ward Officer - Kopargaon Central)" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                Mandatory Override Justification Reason <span class="text-rose-400">*</span>
+              </label>
+              <textarea id="override-reason-input" rows="3" required placeholder="e.g. Ramesh is deployed on high-voltage substation outage; assigning Sunil Patil due to critical commercial priority..."
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-amber-500 placeholder-slate-600"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+              <button type="button" id="cancel-override-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold">
+                Cancel
+              </button>
+              <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold shadow-lg shadow-amber-600/30">
+                Confirm & Log Override
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+
+// File: src\components\CitizenLookup.js
+// Citizen Status Lookup Component
+// Kopargaon Municipal Council
+function renderCitizenLookup(appState, searchedId = "KPG-2025-081") {
+  const { complaints = [] } = appState;
+  
+  // Find current complaint or default to first
+  const complaint = complaints.find(c => c.id.toLowerCase() === (searchedId || "").trim().toLowerCase()) || complaints[0];
+  const sector = complaint ? getSectorById(complaint.sector_id) : null;
+  const worker = complaint?.assigned_worker_id ? getWorkerById(complaint.assigned_worker_id) : null;
+  const scoreData = complaint?.scoreData || {};
+
+  // Determine timeline step
+  let currentStep = 2; // Default prioritized
+  if (complaint?.status === "Resolved") currentStep = 5;
+  else if (complaint?.assigned_worker_id) currentStep = 4;
+  else if (complaint?.allocation_status === "Allocated" || complaint?.status === "Allocated") currentStep = 3;
+  else if (complaint?.allocation_status === "Deferred") currentStep = 2.5; // Deferred step
+
+  return `
+    <div class="max-w-4xl mx-auto space-y-8 py-4">
+      
+      <!-- Header -->
+      <div class="text-center space-y-2">
+        <span class="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-semibold">
+          🏛️ Citizen Grievance Redressal Portal • कोपरगाव नागरिक सेवा
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Check My Civic Complaint Status</h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
+          Transparent, plain-language status updates and algorithmic prioritization explanations directly from the Municipal Council.
+        </p>
+      </div>
+
+      <!-- Search Input Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+        <form id="citizen-search-form" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="citizen-search-input" value="${searchedId}" placeholder="Enter Complaint Token (e.g. KPG-2025-081)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm text-white font-mono placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all uppercase" />
+          </div>
+          <button type="submit" class="px-6 py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-2xl shadow-lg shadow-sky-600/30 transition-all">
+            Track Status →
+          </button>
+        </form>
+
+        <!-- Quick Demo Pill Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <span class="text-slate-400 text-[11px]">Quick Demo Samples:</span>
+          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-081">
+            KPG-2025-081 (Drainage)
+          </button>
+          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-042">
+            KPG-2025-042 (Pothole)
+          </button>
+          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-103">
+            KPG-2025-103 (Streetlight)
+          </button>
+          <button class="quick-token-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 font-mono text-[11px] border border-slate-700" data-id="KPG-2025-019">
+            KPG-2025-019 (Pipeline)
+          </button>
+        </div>
+      </div>
+
+      ${complaint ? `
+        <!-- Complaint Detail Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl space-y-6">
+          
+          <!-- Top Media & Status Banner -->
+          <div class="grid grid-cols-1 md:grid-cols-2 bg-slate-950 border-b border-slate-800">
+            
+            <!-- Photo Preview -->
+            <div class="relative h-64 sm:h-80 bg-slate-950 overflow-hidden">
+              <img src="${complaint.image_url}" alt="${complaint.title}" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 px-3 py-1 rounded-lg text-xs font-bold ${scoreData.badgeBg || 'bg-slate-800 text-white'} backdrop-blur-md">
+                ${complaint.category} • Priority ${scoreData.finalScore}
+              </div>
+              <div class="absolute bottom-3 left-3 right-3 p-2 rounded-xl bg-black/70 backdrop-blur-md text-[11px] font-mono text-slate-300 flex justify-between">
+                <span>📍 ${Number(complaint.lat).toFixed(4)}, ${Number(complaint.lng).toFixed(4)}</span>
+                <span>📅 ${complaint.date_reported}</span>
+              </div>
+            </div>
+
+            <!-- Complaint Meta & Plain Language Explanation -->
+            <div class="p-6 sm:p-8 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold text-sky-400">${complaint.id}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${complaint.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300' : complaint.allocation_status === 'Deferred' ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}">
+                    ${complaint.status}
+                  </span>
+                </div>
+
+                <h2 class="text-xl font-bold text-white">${complaint.title}</h2>
+                <div class="text-xs text-slate-400">${complaint.marathiTitle || ''}</div>
+                <div class="text-xs text-slate-300">
+                  <span class="text-slate-500">Location:</span> <b>${sector.name}</b> (${complaint.address_landmark})
+                </div>
+              </div>
+
+              <!-- Plain Language Explanation Box (USP) -->
+              <div class="bg-slate-900 border border-indigo-500/30 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider">💬 Plain-Language Triage Explanation</span>
+                  <span class="text-[10px] text-slate-400 font-mono">Civic AI</span>
+                </div>
+                <p class="text-xs text-slate-200 font-medium leading-relaxed">
+                  "${scoreData.explanation || 'Assessed based on municipal hazard formula.'}"
+                </p>
+                <div class="text-[11px] text-slate-400 border-t border-slate-800/80 pt-2 flex justify-between">
+                  <span>Queue Standing: <b>Ranked #${complaint.capacity_slot || 1} in ${sector.name}</b></span>
+                  <span>Days Open: <b>${complaint.days_open} days</b></span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Progress Tracker Timeline -->
+          <div class="p-6 sm:p-8 space-y-6">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Resolution Progress Timeline</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 relative">
+              
+              <!-- Step 1 -->
+              <div class="p-4 rounded-2xl bg-slate-950/70 border ${currentStep >= 1 ? 'border-emerald-500/40' : 'border-slate-800'} space-y-1.5">
+                <div class="flex items-center space-x-2 text-xs font-bold ${currentStep >= 1 ? 'text-emerald-400' : 'text-slate-500'}">
+                  <span>✓ 1. Geotagged</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Logged with GPS coordinates in Kopargaon municipal database.</p>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="p-4 rounded-2xl bg-slate-950/70 border ${currentStep >= 2 ? 'border-emerald-500/40' : 'border-slate-800'} space-y-1.5">
+                <div class="flex items-center space-x-2 text-xs font-bold ${currentStep >= 2 ? 'text-emerald-400' : 'text-slate-500'}">
+                  <span>✓ 2. AI Scored</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Priority score ${scoreData.finalScore} assigned via multi-factor formula.</p>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="p-4 rounded-2xl bg-slate-950/70 border ${currentStep >= 3 ? 'border-emerald-500/40' : complaint.allocation_status === 'Deferred' ? 'border-amber-500/50 bg-amber-950/20' : 'border-slate-800'} space-y-1.5">
+                <div class="flex items-center space-x-2 text-xs font-bold ${currentStep >= 3 ? 'text-emerald-400' : complaint.allocation_status === 'Deferred' ? 'text-amber-400' : 'text-slate-500'}">
+                  <span>${complaint.allocation_status === 'Deferred' ? '⏳ 3. Deferred' : '✓ 3. Allocated'}</span>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                  ${complaint.allocation_status === 'Deferred' ? 'Cycle crew capacity exhausted; scheduled for next batch.' : 'Department crew hours reserved for this cycle.'}
+                </p>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="p-4 rounded-2xl bg-slate-950/70 border ${currentStep >= 4 ? 'border-emerald-500/40' : 'border-slate-800'} space-y-1.5">
+                <div class="flex items-center space-x-2 text-xs font-bold ${currentStep >= 4 ? 'text-emerald-400' : 'text-slate-500'}">
+                  <span>${currentStep >= 4 ? '✓ 4. Dispatched' : '○ 4. Dispatched'}</span>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                  ${worker ? `Assigned to ${worker.name} (${worker.department})` : 'Awaiting field crew dispatch.'}
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Assigned Crew Info (if assigned) -->
+          ${worker ? `
+            <div class="mx-6 sm:mx-8 mb-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <img src="${worker.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+                <div>
+                  <div class="font-bold text-white text-sm">Assigned Field Technician: ${worker.name}</div>
+                  <div class="text-xs text-slate-400">${worker.department} Specialist • Vehicle: ${worker.vehicle}</div>
+                </div>
+              </div>
+              <div class="text-right text-xs">
+                <div class="text-slate-400 font-mono">${worker.phone}</div>
+                <div class="text-emerald-400 font-semibold">Active Dispatch</div>
+              </div>
+            </div>
+          ` : ''}
+
+        </div>
+      ` : `
+        <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-12 text-center space-y-3">
+          <div class="text-4xl">🔍</div>
+          <h3 class="text-lg font-bold text-white">Complaint Not Found</h3>
+          <p class="text-xs text-slate-400">Please check your token or try one of the quick demo sample tokens above.</p>
+        </div>
+      `}
+
+    </div>
+  `;
+}
+
+
+// File: src\components\DataTaggingTool.js
+// Demo Data Tagging & Ingestion Tool Component
+// Kopargaon Municipal Council
+function renderDataTaggingTool(appState) {
+  return `
+    <div class="max-w-4xl mx-auto space-y-8 py-4">
+      
+      <!-- Header -->
+      <div class="text-center space-y-2">
+        <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold">
+          📸 Civic Ingestion & Edge QA Simulator • नवीन तक्रार नोंदणी
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Demo Data Tagging & Quality Check Tool</h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
+          Simulates live mobile capture, client-side blur/darkness quality rejection, point-in-polygon ward assignment, and algorithmic priority scoring.
+        </p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        
+        <form id="tagging-form" class="space-y-6">
+          
+          <!-- Image Upload & Quality Check Section -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+              1. Civic Site Photo & Quality Validation <span class="text-rose-400">*</span>
+            </label>
+
+            <!-- Test Preset Buttons -->
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="text-slate-500 text-[11px] self-center">Try Presets:</span>
+              <button type="button" class="preset-img-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-[11px] border border-slate-700 font-medium" 
+                data-url="assets/pothole_road.jpg" data-cat="Potholes" data-sev="7.0">
+                📸 Clear Pothole (Passes)
+              </button>
+              <button type="button" class="preset-img-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 text-[11px] border border-slate-700 font-medium" 
+                data-url="assets/water_leakage_drainage.jpg" data-cat="Drainage" data-sev="9.0">
+                🌊 Drainage Leak (Passes)
+              </button>
+              <button type="button" class="preset-img-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-400 text-[11px] border border-slate-700 font-medium" 
+                data-url="assets/streetlight_issue.jpg" data-cat="Streetlights" data-sev="5.5">
+                💡 Streetlight (Passes)
+              </button>
+              <button type="button" class="preset-img-btn px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 text-[11px] border border-rose-800/80 font-medium" 
+                data-url="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" data-cat="Potholes" data-sev="5.0">
+                🚫 Dark / Black Image (Fails QA)
+              </button>
+            </div>
+
+            <!-- Upload Area & Live Preview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              
+              <!-- File Input Dropzone -->
+              <div class="border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-6 text-center bg-slate-950/60 transition-colors cursor-pointer relative" id="dropzone-area">
+                <input type="file" id="tag-file-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                <div class="space-y-2">
+                  <div class="text-3xl">📤</div>
+                  <div class="text-xs font-bold text-white">Click or drag photo here</div>
+                  <p class="text-[11px] text-slate-500">Supports JPG, PNG with auto blur/exposure analysis</p>
+                </div>
+              </div>
+
+              <!-- Live Photo Preview & QA Result Card -->
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 min-h-[160px]">
+                <div class="relative h-28 rounded-xl overflow-hidden bg-slate-900 border border-slate-800" id="preview-image-container">
+                  <img id="tag-preview-img" src="assets/pothole_road.jpg" class="w-full h-full object-cover" />
+                </div>
+
+                <!-- Quality Status Alert -->
+                <div id="qa-status-box" class="p-2.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center space-x-2">
+                  <span>✓</span>
+                  <span id="qa-status-text">Image Quality Verified (Sharp edges & adequate lighting)</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Category & Severity Section -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                2. Civic Defect Category
+              </label>
+              <select id="tag-category-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                <option value="Water Pipeline" data-dept="plumbing" data-default="9.0">💧 Water Pipeline Rupture (Severity 8–10)</option>
+                <option value="Drainage" data-dept="drainage" data-default="8.5">🌊 Drainage Overflow / Nullah Blockage (Severity 7–9)</option>
+                <option value="Potholes" data-dept="road_civil" data-default="7.0" selected>🚧 Pothole / Bitumen Failure (Severity 5–7)</option>
+                <option value="Streetlights" data-dept="electrical" data-default="5.5">💡 Streetlight Non-Functional (Severity 4–6)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Category Severity Rating
+                </label>
+                <span class="font-mono font-bold text-sky-400 text-sm" id="severity-display">7.0 / 10</span>
+              </div>
+              <input type="range" id="tag-severity-slider" min="1.0" max="10.0" step="0.5" value="7.0"
+                class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                <span>Minor (1.0)</span>
+                <span>Moderate (5.0)</span>
+                <span>Critical Risk (10.0)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Geolocation & Point-in-Polygon Ward Detection -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                3. Geotag Location (Interactive Clicker)
+              </label>
+              <div class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40" id="detected-sector-badge">
+                Auto-Detected: NH-60 Highway Ward
+              </div>
+            </div>
+
+            <!-- Mini Map for Pin Placement -->
+            <div class="h-64 rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 relative" id="tagger-map-wrapper">
+              <div id="tagger-mini-map" class="w-full h-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Latitude</label>
+                <input type="number" step="0.000001" id="tag-lat-input" value="19.900486"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Longitude</label>
+                <input type="number" step="0.000001" id="tag-lng-input" value="74.494992"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadata & Title -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block text-slate-400 mb-1">Complaint Title / Landmark</label>
+              <input type="text" id="tag-title-input" value="Pothole on Road near Kopargaon North Bypass" required
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Days Open</label>
+              <input type="number" id="tag-days-input" min="0" max="30" value="1"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">
+              ⚡ Instantly triggers mathematical scoring & greedy resource allocation
+            </span>
+            <button type="submit" id="submit-complaint-btn"
+              class="px-6 py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-xs">
+              Submit to Priority Queue →
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  `;
+}
+
+/**
+ * Initializes the Mini Interactive Map for the Data Tagging Tool
+ */
+function initTaggerMap(appState, onCoordinatesChanged) {
+  const container = document.getElementById("tagger-mini-map");
+  if (!container) return;
+
+  if (window._taggerMap) {
+    window._taggerMap.remove();
+    window._taggerMap = null;
+  }
+
+  const initialLat = Number(document.getElementById("tag-lat-input")?.value) || 19.900486;
+  const initialLng = Number(document.getElementById("tag-lng-input")?.value) || 74.494992;
+
+  const map = L.map("tagger-mini-map", {
+    center: [initialLat, initialLng],
+    zoom: 14
+  });
+
+  window._taggerMap = map;
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19
+  }).addTo(map);
+
+  // Sector Polygons for context
+  SECTORS.forEach(s => {
+    L.polygon(s.polygon, {
+      color: s.color,
+      weight: 1.5,
+      fillOpacity: 0.15
+    }).addTo(map);
+  });
+
+  // Draggable Marker
+  let marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+  function updatePoint(lat, lng) {
+    const latInput = document.getElementById("tag-lat-input");
+    const lngInput = document.getElementById("tag-lng-input");
+    const badge = document.getElementById("detected-sector-badge");
+
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lngInput) lngInput.value = lng.toFixed(6);
+
+    const { sector } = detectSectorForPoint(lat, lng);
+    if (badge && sector) {
+      badge.textContent = `Auto-Detected: ${sector.name}`;
+    }
+  }
+
+  marker.on("dragend", (e) => {
+    const pos = marker.getLatLng();
+    updatePoint(pos.lat, pos.lng);
+  });
+
+  map.on("click", (e) => {
+    marker.setLatLng(e.latlng);
+    updatePoint(e.latlng.lat, e.latlng.lng);
+  });
+}
+
+
+// File: src\app.js
+// Main Application Controller & State Engine
+// Kopargaon Municipal Council (कोपरगाव नगर परिषद)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class KopargaonCivicApp {
+  constructor() {
+    this.hoverPreview = new HoverPreview();
+    this.state = this.loadInitialState();
+    this.recalculateAll();
+  }
+
+  loadInitialState() {
+    const saved = localStorage.getItem("kopargaon_civic_state_v1");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          currentView: parsed.currentView || "home",
+          isMonsoonMode: !!parsed.isMonsoonMode,
+          complaints: parsed.complaints || JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
+          workers: parsed.workers || JSON.parse(JSON.stringify(INITIAL_WORKERS)),
+          assignmentLogs: parsed.assignmentLogs || this.getDefaultLogs(),
+          filterCategory: "All",
+          filterSector: "All",
+          filterStatus: "All",
+          searchQuery: "",
+          searchedCitizenId: "KPG-2025-081",
+          expandedComplaintId: null
+        };
+      } catch (e) {
+        console.warn("Failed to parse saved state, using default:", e);
+      }
+    }
+
+    return {
+      currentView: "home",
+      isMonsoonMode: false,
+      complaints: JSON.parse(JSON.stringify(INITIAL_COMPLAINTS)),
+      workers: JSON.parse(JSON.stringify(INITIAL_WORKERS)),
+      assignmentLogs: this.getDefaultLogs(),
+      filterCategory: "All",
+      filterSector: "All",
+      filterStatus: "All",
+      searchQuery: "",
+      searchedCitizenId: "KPG-2025-081",
+      expandedComplaintId: null
+    };
+  }
+
+  getDefaultLogs() {
+    return [
+      {
+        id: "log-001",
+        timestamp: "2025-05-27 09:15 AM",
+        complaintId: "KPG-2025-019",
+        complaintTitle: "Main Water Supply Pipeline Rupture",
+        suggestedWorkerId: "w_05",
+        suggestedWorkerName: "Babasaheb Gaikwad",
+        assignedWorkerId: "w_05",
+        assignedWorkerName: "Babasaheb Gaikwad",
+        type: "AUTO_ACCEPTED",
+        reason: "Auto-suggested: Babasaheb Gaikwad — Plumbing Lead, Free, Home sector matches Godavari Ghat Ward.",
+        officerId: "System AI / Auto"
+      },
+      {
+        id: "log-002",
+        timestamp: "2025-05-26 05:00 PM",
+        complaintId: "KPG-2025-027",
+        complaintTitle: "Deep Pothole Cluster on Highway",
+        suggestedWorkerId: "w_03",
+        suggestedWorkerName: "Dnyaneshwar Shinde",
+        assignedWorkerId: "w_03",
+        assignedWorkerName: "Dnyaneshwar Shinde",
+        type: "AUTO_ACCEPTED",
+        reason: "Auto-suggested: Dnyaneshwar Shinde — Road/Civil, Free, Home sector matches NH-60 Highway Ward.",
+        officerId: "System AI / Auto"
+      }
+    ];
+  }
+
+  saveState() {
+    try {
+      localStorage.setItem("kopargaon_civic_state_v1", JSON.stringify({
+        currentView: this.state.currentView,
+        isMonsoonMode: this.state.isMonsoonMode,
+        complaints: this.state.complaints,
+        workers: this.state.workers,
+        assignmentLogs: this.state.assignmentLogs
+      }));
+    } catch (e) {
+      console.warn("Storage quota warning:", e);
+    }
+  }
+
+  recalculateAll() {
+    // 1. Calculate Priority Scores for all complaints
+    const scoredComplaints = this.state.complaints.map(complaint => {
+      const scoreData = calculateComplaintScore(complaint, this.state.isMonsoonMode);
+      return {
+        ...complaint,
+        scoreData,
+        final_priority_score: scoreData.finalScore
+      };
+    });
+
+    // 2. Sort queue descending by FinalScore
+    scoredComplaints.sort((a, b) => b.scoreData.finalScore - a.scoreData.finalScore);
+
+    // 3. Run Greedy Resource Allocation
+    const allocationResults = runResourceAllocation(scoredComplaints);
+
+    this.state.complaints = allocationResults.allocatedComplaints;
+    this.state.resourcePools = allocationResults.updatedPools;
+    this.state.deferredList = allocationResults.deferredList;
+    this.state.allocationResults = allocationResults;
+
+    this.saveState();
+  }
+
+  render() {
+    const root = document.getElementById("app-root");
+    if (!root) return;
+
+    let mainContentHtml = "";
+    switch (this.state.currentView) {
+      case "dashboard":
+        mainContentHtml = renderWardDashboard(this.state);
+        break;
+      case "map":
+        mainContentHtml = renderSectorMap(this.state);
+        break;
+      case "workers":
+        mainContentHtml = renderWorkerPanel(this.state);
+        break;
+      case "citizen":
+        mainContentHtml = renderCitizenLookup(this.state, this.state.searchedCitizenId);
+        break;
+      case "tagging":
+        mainContentHtml = renderDataTaggingTool(this.state);
+        break;
+      case "home":
+      default:
+        mainContentHtml = renderLandingPage(this.state);
+        break;
+    }
+
+    root.innerHTML = `
+      <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-sky-500 selection:text-white">
+        ${renderNavbar(this.state)}
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          ${mainContentHtml}
+        </main>
+        <footer class="border-t border-slate-900 bg-slate-950 text-slate-500 text-xs py-6 mt-12">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-slate-300">Kopargaon Municipal Council</span>
+              <span>•</span>
+              <span>Civic Priority & Resource Allocation Platform</span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              Built for Kopargaon (Godavari Ghat, NH-60, Sanjivani Road, Bazar, MIDC, Shirdi Road)
+            </div>
+          </div>
+        </footer>
+      </div>
+    `;
+
+    this.bindEvents();
+
+    // Map initializations if in map or tagging views
+    if (this.state.currentView === "map") {
+      requestAnimationFrame(() => initSectorMap(this.state));
+    } else if (this.state.currentView === "tagging") {
+      requestAnimationFrame(() => initTaggerMap(this.state));
+    }
+  }
+
+  bindEvents() {
+    // Navigation items
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.onclick = (e) => {
+        const view = btn.dataset.view;
+        if (view) this.navigateTo(view);
+      };
+    });
+
+    const brandBtn = document.getElementById("nav-brand-btn");
+    if (brandBtn) brandBtn.onclick = () => this.navigateTo("home");
+
+    // Landing page action triggers
+    document.querySelectorAll(".cta-dashboard-btn").forEach(b => b.onclick = () => this.navigateTo("dashboard"));
+    document.querySelectorAll(".cta-citizen-btn").forEach(b => b.onclick = () => this.navigateTo("citizen"));
+    document.querySelectorAll(".cta-map-btn").forEach(b => b.onclick = () => this.navigateTo("map"));
+
+    // Monsoon Mode Toggle
+    const monsoonBtn = document.getElementById("monsoon-toggle-btn");
+    if (monsoonBtn) {
+      monsoonBtn.onclick = () => {
+        this.state.isMonsoonMode = !this.state.isMonsoonMode;
+        this.recalculateAll();
+        this.render();
+      };
+    }
+
+    // Reset Demo State
+    const resetBtn = document.getElementById("reset-state-btn");
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        if (confirm("Reset dataset back to original Kopargaon demo state?")) {
+          localStorage.removeItem("kopargaon_civic_state_v1");
+          this.state = this.loadInitialState();
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    }
+
+    // Mobile Hamburger Menu
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.onclick = () => {
+        mobileMenu.classList.toggle("hidden");
+      };
+    }
+
+    // Hover-to-enlarge thumbnail listeners
+    document.querySelectorAll(".complaint-thumb-container").forEach(el => {
+      const id = el.dataset.id;
+      const complaint = this.state.complaints.find(c => c.id === id);
+      el.onmouseenter = (e) => this.hoverPreview.show(complaint, e);
+      el.onmousemove = (e) => this.hoverPreview.position(e);
+      el.onmouseleave = () => this.hoverPreview.hide();
+    });
+
+    // Dashboard Filters & Actions
+    this.bindDashboardEvents();
+
+    // Worker Panel Actions
+    this.bindWorkerEvents();
+
+    // Citizen Lookup Actions
+    this.bindCitizenEvents();
+
+    // Data Tagging Form Actions
+    this.bindTaggingEvents();
+  }
+
+  bindDashboardEvents() {
+    const searchInput = document.getElementById("filter-search-input");
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        this.state.searchQuery = e.target.value;
+        this.render();
+      };
+    }
+
+    const clearSearch = document.getElementById("clear-search-btn");
+    if (clearSearch) {
+      clearSearch.onclick = () => {
+        this.state.searchQuery = "";
+        this.render();
+      };
+    }
+
+    const catSelect = document.getElementById("filter-category-select");
+    if (catSelect) {
+      catSelect.onchange = (e) => {
+        this.state.filterCategory = e.target.value;
+        this.render();
+      };
+    }
+
+    const secSelect = document.getElementById("filter-sector-select");
+    if (secSelect) {
+      secSelect.onchange = (e) => {
+        this.state.filterSector = e.target.value;
+        this.render();
+      };
+    }
+
+    const statSelect = document.getElementById("filter-status-select");
+    if (statSelect) {
+      statSelect.onchange = (e) => {
+        this.state.filterStatus = e.target.value;
+        this.render();
+      };
+    }
+
+    // Expand Row
+    document.querySelectorAll(".expand-row-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        this.state.expandedComplaintId = this.state.expandedComplaintId === id ? null : id;
+        this.render();
+      };
+    });
+
+    document.querySelectorAll(".complaint-row").forEach(row => {
+      row.onclick = (e) => {
+        if (e.target.closest("button") || e.target.closest("select")) return;
+        const id = row.dataset.id;
+        this.state.expandedComplaintId = this.state.expandedComplaintId === id ? null : id;
+        this.render();
+      };
+    });
+
+    // Quick Assign Button
+    document.querySelectorAll(".quick-assign-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        this.navigateTo("workers");
+      };
+    });
+
+    // Mark Resolved Button
+    document.querySelectorAll(".mark-resolved-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const c = this.state.complaints.find(x => x.id === id);
+        if (c) {
+          c.status = c.status === "Resolved" ? "Pending" : "Resolved";
+          this.recalculateAll();
+          this.render();
+        }
+      };
+    });
+
+    const dispatchTop = document.getElementById("dispatch-shortcut-btn");
+    if (dispatchTop) dispatchTop.onclick = () => this.navigateTo("workers");
+
+    const tagNew = document.getElementById("tag-new-complaint-btn");
+    if (tagNew) tagNew.onclick = () => this.navigateTo("tagging");
+  }
+
+  bindWorkerEvents() {
+    // Accept Suggestion Button
+    const acceptBtn = document.getElementById("accept-suggestion-btn");
+    if (acceptBtn) {
+      acceptBtn.onclick = () => {
+        const complaintId = acceptBtn.dataset.complaintId;
+        const workerId = acceptBtn.dataset.workerId;
+        this.assignWorker(complaintId, workerId, "AUTO_ACCEPTED", "Algorithmic recommendation confirmed by Ward Officer.");
+      };
+    }
+
+    // Open Override Modal
+    const openOverrideBtn = document.getElementById("open-override-modal-btn");
+    const overrideModal = document.getElementById("override-modal");
+    if (openOverrideBtn && overrideModal) {
+      openOverrideBtn.onclick = () => {
+        const complaintId = openOverrideBtn.dataset.complaintId;
+        const suggestedId = openOverrideBtn.dataset.suggestedId;
+        
+        document.getElementById("override-complaint-id").value = complaintId;
+        document.getElementById("override-suggested-id").value = suggestedId;
+        
+        overrideModal.classList.remove("hidden");
+        overrideModal.classList.add("flex");
+      };
+    }
+
+    const closeOverrideBtn = document.getElementById("close-override-modal-btn");
+    const cancelOverrideBtn = document.getElementById("cancel-override-btn");
+    const hideModal = () => {
+      if (overrideModal) {
+        overrideModal.classList.add("hidden");
+        overrideModal.classList.remove("flex");
+      }
+    };
+    if (closeOverrideBtn) closeOverrideBtn.onclick = hideModal;
+    if (cancelOverrideBtn) cancelOverrideBtn.onclick = hideModal;
+
+    // Override Form Submit
+    const overrideForm = document.getElementById("override-form");
+    if (overrideForm) {
+      overrideForm.onsubmit = (e) => {
+        e.preventDefault();
+        const complaintId = document.getElementById("override-complaint-id").value;
+        const suggestedId = document.getElementById("override-suggested-id").value;
+        const workerId = document.getElementById("override-worker-select").value;
+        const officerId = document.getElementById("override-officer-id").value;
+        const reason = document.getElementById("override-reason-input").value;
+
+        this.assignWorker(complaintId, workerId, "OVERRIDE", reason, suggestedId, officerId);
+        hideModal();
+      };
+    }
+  }
+
+  assignWorker(complaintId, workerId, mode = "AUTO_ACCEPTED", reason = "", suggestedId = null, officerId = "Ward Officer") {
+    const complaint = this.state.complaints.find(c => c.id === complaintId);
+    const worker = getWorkerById(workerId);
+    const suggestedWorker = suggestedId ? getWorkerById(suggestedId) : worker;
+
+    if (!complaint || !worker) return;
+
+    // Update complaint state
+    complaint.assigned_worker_id = worker.id;
+    complaint.status = "In Progress";
+
+    // Update worker state
+    const workerInState = this.state.workers.find(w => w.id === worker.id);
+    if (workerInState) {
+      workerInState.active_job_count += 1;
+      workerInState.status = "Busy";
+    }
+
+    // Add immutable audit log entry
+    const now = new Date();
+    const timestamp = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    this.state.assignmentLogs.unshift({
+      id: `log-${Date.now()}`,
+      timestamp,
+      complaintId: complaint.id,
+      complaintTitle: complaint.title,
+      suggestedWorkerId: suggestedWorker.id,
+      suggestedWorkerName: suggestedWorker.name,
+      assignedWorkerId: worker.id,
+      assignedWorkerName: worker.name,
+      type: mode,
+      reason: reason || "Standard dispatch allocation",
+      officerId: officerId || "Ward Officer"
+    });
+
+    this.recalculateAll();
+    this.render();
+  }
+
+  bindCitizenEvents() {
+    const searchForm = document.getElementById("citizen-search-form");
+    if (searchForm) {
+      searchForm.onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.getElementById("citizen-search-input");
+        if (input) {
+          this.state.searchedCitizenId = input.value.trim();
+          this.render();
+        }
+      };
+    }
+
+    document.querySelectorAll(".quick-token-btn").forEach(btn => {
+      btn.onclick = () => {
+        this.state.searchedCitizenId = btn.dataset.id;
+        this.render();
+      };
+    });
+  }
+
+  bindTaggingEvents() {
+    const slider = document.getElementById("tag-severity-slider");
+    const display = document.getElementById("severity-display");
+    if (slider && display) {
+      slider.oninput = () => {
+        display.textContent = `${Number(slider.value).toFixed(1)} / 10`;
+      };
+    }
+
+    const catSelect = document.getElementById("tag-category-select");
+    if (catSelect && slider && display) {
+      catSelect.onchange = () => {
+        const opt = catSelect.options[catSelect.selectedIndex];
+        const defaultSev = opt.dataset.default || "7.0";
+        slider.value = defaultSev;
+        display.textContent = `${Number(defaultSev).toFixed(1)} / 10`;
+      };
+    }
+
+    // Preset Image Buttons
+    document.querySelectorAll(".preset-img-btn").forEach(btn => {
+      btn.onclick = async () => {
+        const url = btn.dataset.url;
+        const cat = btn.dataset.cat;
+        const sev = btn.dataset.sev;
+
+        const previewImg = document.getElementById("tag-preview-img");
+        if (previewImg) previewImg.src = url;
+
+        if (cat && catSelect) {
+          catSelect.value = cat;
+          if (slider && display) {
+            slider.value = sev;
+            display.textContent = `${Number(sev).toFixed(1)} / 10`;
+          }
+        }
+
+        // Run QA Check
+        const qaResult = await validateImageClarity(url);
+        this.updateQAStatus(qaResult);
+      };
+    });
+
+    // File Upload dropzone
+    const fileInput = document.getElementById("tag-file-input");
+    if (fileInput) {
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const previewImg = document.getElementById("tag-preview-img");
+        const objectUrl = URL.createObjectURL(file);
+        if (previewImg) previewImg.src = objectUrl;
+
+        const qaResult = await validateImageClarity(file);
+        this.updateQAStatus(qaResult);
+      };
+    }
+
+    // Submit New Complaint Form
+    const tagForm = document.getElementById("tagging-form");
+    if (tagForm) {
+      tagForm.onsubmit = async (e) => {
+        e.preventDefault();
+
+        const previewImg = document.getElementById("tag-preview-img");
+        const imgSrc = previewImg ? previewImg.src : "assets/pothole_road.jpg";
+
+        // Validate QA
+        const qaResult = await validateImageClarity(imgSrc);
+        if (!qaResult.passed) {
+          alert(`Submission Rejected: ${qaResult.reason}`);
+          return;
+        }
+
+        const category = document.getElementById("tag-category-select").value;
+        const severity = Number(document.getElementById("tag-severity-slider").value);
+        const lat = Number(document.getElementById("tag-lat-input").value);
+        const lng = Number(document.getElementById("tag-lng-input").value);
+        const title = document.getElementById("tag-title-input").value;
+        const daysOpen = Number(document.getElementById("tag-days-input").value) || 0;
+
+        const { sector } = detectSectorForPoint(lat, lng);
+
+        let deptKey = "road_civil";
+        let categoryKey = "potholes";
+        if (category === "Water Pipeline") { deptKey = "plumbing"; categoryKey = "water_pipeline"; }
+        else if (category === "Drainage") { deptKey = "drainage"; categoryKey = "drainage"; }
+        else if (category === "Streetlights") { deptKey = "electrical"; categoryKey = "streetlights"; }
+
+        const newComplaint = {
+          id: `KPG-2025-${Math.floor(100 + Math.random() * 900)}`,
+          title,
+          category,
+          categoryKey,
+          departmentKey: deptKey,
+          category_severity: severity,
+          image_url: imgSrc,
+          sector_id: sector.id,
+          lat,
+          lng,
+          address_landmark: `${sector.name}, Kopargaon`,
+          date_reported: new Date().toLocaleDateString('en-GB') + " 02:30 PM",
+          days_open: daysOpen,
+          citizen_name: "Citizen Submission",
+          status: "Pending",
+          assigned_worker_id: null,
+          resource_hours: category === "Streetlights" ? 2 : 4
+        };
+
+        this.state.complaints.unshift(newComplaint);
+        this.state.searchedCitizenId = newComplaint.id;
+        this.recalculateAll();
+
+        alert(`Complaint ${newComplaint.id} submitted successfully! Auto-assigned to ${sector.name} with Priority Score ${newComplaint.scoreData?.finalScore}.`);
+        this.navigateTo("dashboard");
+      };
+    }
+  }
+
+  updateQAStatus(qaResult) {
+    const statusBox = document.getElementById("qa-status-box");
+    const statusText = document.getElementById("qa-status-text");
+
+    if (!statusBox || !statusText) return;
+
+    if (qaResult.passed) {
+      statusBox.className = "p-2.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center space-x-2";
+      statusBox.innerHTML = `<span>✓</span><span>Image Quality Verified (Sharp edges & adequate lighting)</span>`;
+    } else {
+      statusBox.className = "p-2.5 rounded-xl text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/40 flex items-center space-x-2";
+      statusBox.innerHTML = `<span>🚫</span><span>${qaResult.reason || 'Image unclear — please re-upload.'}</span>`;
+    }
+  }
+
+  navigateTo(view) {
+    this.state.currentView = view;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    this.render();
+  }
+}
+
+// Instantiate on DOM load
+window.addEventListener("DOMContentLoaded", () => {
+  window.app = new KopargaonCivicApp();
+  window.app.render();
+});
+
+
+  })();
+  </script>
+</body>
+</html>
